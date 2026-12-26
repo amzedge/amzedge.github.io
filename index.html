@@ -87,9 +87,9 @@ footer{padding-block:28px 36px;color:var(--soft);font-size:14px}
 .seg [aria-pressed=true]{background:var(--ink);color:#0a1122;border-color:var(--ink)}
 #ch{position:relative;direction:ltr;height:270px;margin:12px -18px 0;background:#0d1730;overflow:hidden;user-select:none;-webkit-user-select:none}
 #ch svg{display:block;width:100%;height:100%}#ch text{font:700 14px Cairo,Tahoma,sans-serif}
-#sl{position:absolute;left:0;right:0;height:48px;margin-top:-24px;cursor:ns-resize;touch-action:none;outline-offset:-4px!important}
-#sl::before{content:"";position:absolute;inset:23px 0 auto;height:2px;background:var(--hc,var(--lose))}
-#sl span{position:absolute;right:14px;top:4px;height:40px;padding-inline:14px;display:flex;align-items:center;gap:8px;border-radius:20px;background:var(--hc,var(--lose));color:#1c0507;font-weight:900;font-size:15px}
+#sl,.sl{position:absolute;left:0;right:0;height:48px;margin-top:-24px;cursor:ns-resize;touch-action:none;outline-offset:-4px!important}
+#sl::before,.sl::before{content:"";position:absolute;inset:23px 0 auto;height:2px;background:var(--hc,var(--lose))}
+#sl span,.sl span{position:absolute;right:14px;top:4px;height:40px;padding-inline:14px;display:flex;align-items:center;gap:8px;border-radius:20px;background:var(--hc,var(--lose));color:#1c0507;font-weight:900;font-size:15px}
 .out{display:grid;grid-template-columns:1.2fr 1fr;border-block:1px solid var(--line);margin-top:12px}
 .out div{padding:10px 0}.out div+div{border-inline-start:1px solid var(--line);padding-inline-start:16px}
 .out small{display:block;font-size:14px;color:var(--soft)}.out strong{font-size:38px;font-weight:900;line-height:1.25;white-space:nowrap}.out div+div strong{font-size:28px;line-height:1.7}
@@ -108,12 +108,16 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 .pt{position:absolute;width:64px;height:52px;margin:-26px 0 0 -32px;border-radius:12px;background:var(--ink);color:#0a1122;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:15px;line-height:1.25;touch-action:none;cursor:ns-resize}
 .pt small{font-size:13px;font-weight:700}.goals{list-style:none;margin:16px 0 0;padding:0}.goals li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.goals b{width:22px;text-align:center}.goals .d{color:var(--win);font-weight:700}
 #mbar{height:16px;border-radius:8px;background:#3a4a72;margin-top:14px;overflow:hidden}#mbar i{display:block;height:100%;background:var(--lose)}
+.tri{grid-template-columns:repeat(3,1fr)}.tri div+div{padding-inline-start:12px}.out.tri strong{font-size:23px;line-height:1.8}
+.link{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:700;text-decoration:none}
+#seq{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}#seq button{padding:4px;font-size:15px}#seq .w{border:2px solid var(--win)}#seq .x{border:2px solid var(--lose)}
 .note{color:var(--soft);font-size:15px;margin-top:12px}
 .sum{background:var(--win);color:#06101f;margin-inline:-18px;padding:20px 18px}.sum p{font-size:21px;font-weight:900;line-height:1.6}
 .q{margin-top:22px}.q h3{font-size:18px;line-height:1.7}
 .q button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:start;margin-top:10px}
 .q button[disabled]{cursor:default;color:var(--soft)}.q button.ok{border:2px solid var(--win);color:var(--ink)}.q button.no{border:2px solid var(--lose);color:var(--ink)}
-.q p{margin-top:10px}#end{border-top:1px solid var(--line);padding-top:20px}#end .row{display:grid;gap:10px;margin-top:14px}
+.q .v{white-space:nowrap}.q p{margin-top:10px}#end{border-top:1px solid var(--line);padding-top:20px}#end .row{display:grid;gap:10px;margin-top:14px}
+@media(max-width:350px){.out small{font-size:13px;white-space:nowrap}.out strong{font-size:30px;line-height:1.6}.out div+div strong{font-size:20px;line-height:2.4}.out div+div{padding-inline-start:10px}.out.tri strong{font-size:19px;line-height:2}}
 @media(min-width:680px){#ch,.sum{margin-inline:0;border-radius:14px}}
 </style>
 <script>
@@ -136,6 +140,18 @@ const cent=x=>Math.round((x+Number.EPSILON)*100)/100;
 const pnl=(m,side,lot,entry,now)=>cent((side==='buy'?1:-1)*(now-entry)/MARKETS[m].tick*lot*MARKETS[m].usd);
 function candle(o,h,l,c){return{ok:h>=Math.max(o,c)&&l<=Math.min(o,c),dir:Math.sign(c-o),body:Math.abs(c-o),up:h-Math.max(o,c),down:Math.min(o,c)-l}}
 function costs(m,spread,lot,perDay,days=20){const one=cent(lossOf(m,lot,spread));return{one,month:cent(one*perDay*days)}}
+const marginOf=(lot,price,lev)=>cent(lot*100*price/lev);                       // ذهب
+const expect=(win,rr)=>+((win*rr-(100-win))/100).toFixed(6);                    // R فالصفقة، الخسارة = 1R
+const evenAt=rr=>100/(1+rr);
+const recover=dd=>dd/(100-dd)*100;                                             // % باش يرجع من هبطة ديال dd%
+function streak(n,k,q){                                                       // احتمال k خسارات متتابعة ولا كثر فـ n صفقة
+  let a=Array(k).fill(0),hit=0;a[0]=1;
+  for(let i=0;i<n;i++){const b=Array(k).fill(0);for(let j=0;j<k;j++){b[0]+=a[j]*(1-q);if(j+1===k)hit+=a[j]*q;else b[j+1]+=a[j]*q}a=b}
+  return hit*100}
+function ladder(seq,bal,base,dbl){                                            // seq: 1 ربح، 0 خسارة، 1:1
+  const eq=[bal];let st=base,max=0,need=0;
+  for(const w of seq){if(st>bal){need=st;break}max=Math.max(max,st);bal+=w?st:-st;eq.push(bal);st=dbl&&!w?st*2:base}
+  return{eq,end:bal,max,need}}
 /*CALC-END*/
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -199,8 +215,58 @@ const LESSONS=[
     why:`${F('5 × 20 = 100 trades')}${F('100 × $2 = $200')}وهادي كتخلصها حتى إلا كانو الصفقات كلهم بلا ربح بلا خسارة.`},
    {q:`درتي Buy. ملي دخلتي كان Ask ${N('3,600.20')} وBid ${N('3,600.00')}. فين خاص يوصل Bid باش تخرج بلا ربح بلا خسارة؟`,a:['3,600.20','3,600.00','3,600.40'],ok:0,
     why:`دخلتي على Ask، يعني ${N('3,600.20')}، وBuy كيتسد على Bid. خاص Bid يوصل لنفس الثمن اللي دخلتي بيه. هادا بلا Commission.`}]},
- {id:4,title:'اللوت والبيپ'},
- {id:5,title:'الرافعة والمارجن'},{id:6,title:'الـ Stop Loss والـ Take Profit'},
+ {id:4,title:'اللوت والبيپ',ready:1,toy:'value',words:1,
+  ask:`جوج صحاب دخلو بنفس اللوت، ${N('0.10')}. واحد فالذهب والآخر فـ EURUSD. واش كيخاطرو بنفس الفلوس؟`,
+  guess:['آه','لا','ما نعرفش'],
+  guessSay:i=>(i===1?'آه، عندك الصح. ':'لا. ')+`فالذهب، ${N('0.10')} لوت كتساوي 10 دولار على كل دولار حركة. فـ EURUSD، كتساوي 1 دولار على كل بيپ.`,
+  text:[
+   `اللوت هو الحجم ديال الصفقة، ولكن كل سوق عندو القياس ديالو. 1 لوت ذهب هي 100 أونصة، 1 لوت EURUSD هي ${N('100,000')} أورو، و1 لوت BTC هي بيتكوين واحد.`,
+   `Pip (البيپ) هو باش كنقيسو الحركة ديال العملات. فـ EURUSD هو الرقم الرابع من بعد الفاصلة: من ${N('1.1000')} لـ ${N('1.1001')} هي 1 بيپ. MT5 كيزيد رقم خامس سميتو Point، وكل 10 ديالو هي 1 بيپ.`,
+   `باش تعرف شحال كتساوي الحركة، ضربها فقيمة الوحدة. ${N('0.10')} لوت EURUSD و25 بيپ:${F('25 × $1 = $25')}${N('0.02')} لوت BTC وحركة ديال 500 دولار:${F('500 × $0.02 = $10')}`],
+  sum:'اللوت بوحدو ما كيقول والو. قبل ما تدخل، حسب شحال كتساوي الحركة فداك السوق.',
+  quiz:[
+   {q:`EURUSD طلع من ${N('1.1000')} لـ ${N('1.1030')}. شحال من بيپ؟`,a:['30 بيپ','3 بيپ','300 بيپ'],ok:0,
+    why:`البيپ هو الرقم الرابع من بعد الفاصلة:${F('1.1030 − 1.1000 = 0.0030')}${F('0.0030 ÷ 0.0001 = 30 pips')}${N('300')} هي ب Point، ماشي بالبيپ.`},
+   {q:`الذهب تحرك 12 دولار، وعندك ${N('0.05')} لوت. شحال كتساوي هاد الحركة؟`,a:['6 دولار','600 دولار','60 دولار'],ok:2,
+    why:`${N('0.05')} لوت ذهب كيساوي 5 دولار على كل دولار حركة:${F('12 × 5 = $60')}`},
+   {q:'شكون فهاد الحركات كتساوي كثر ديال الفلوس؟',a:[`${N('0.01')} لوت BTC، وحركة ديال ${N('1,000')} دولار`,`${N('0.10')} لوت ذهب، وحركة ديال 3 دولار`,`${N('0.10')} لوت EURUSD، وحركة ديال 20 بيپ`],ok:1,
+    why:`${F('BTC: 1,000 × $0.01 = $10')}${F('Gold: 3 × $10 = $30')}${F('EURUSD: 20 × $1 = $20')}الرقم الكبير ديال الحركة ماشي ديما هو الفلوس الكثيرة.`}]},
+ {id:5,title:'الرافعة والمارجن',ready:1,toy:'lever',words:1,
+  ask:`نتا عندك رافعة ${N('1:100')} وصاحبك ${N('1:500')}. درتو بجوج Buy ب ${N('0.01')} لوت ذهب، والثمن طلع 10 دولار. شكون ربح كثر؟`,
+  guess:['أنا','صاحبي','بحال بحال'],
+  guessSay:i=>(i===2?'آه، ':'لا، ')+'بحال بحال: 10 دولار لكل واحد. نفس اللوت، نفس الربح. اللي تبدل غير الفلوس المحجوزة.',
+  text:[
+   `الرافعة (Leverage) كتخليك تحل صفقة كبر من الحساب ديالك. ${N('1:100')} يعني كتحجز دولار واحد على كل 100 دولار ديال الصفقة.`,
+   'هاد الفلوس المحجوزة سميتها Margin (المارجن). ماشي تكلفة: كتتفك ملي كتسد الصفقة.',
+   `${N('0.01')} لوت ذهب على ${N('3,600')} هي صفقة ديال ${N('3,600')} دولار. المارجن ب ${N('1:100')} ومن بعد ب ${N('1:500')}:${F('3,600 ÷ 100 = $36')}${F('3,600 ÷ 500 = $7.20')}`,
+   'بنفس اللوت، الرافعة ما كتبدلش الربح ولا الخسارة.',
+   'فين كاين الخطر؟ المارجن الصغير كيخليك تحل لوت كبير بزاف على الحساب. واللوت الكبير هو اللي كيخسر.'],
+  sum:'الرافعة كتبدل شحال كيتحجز، واللوت هو اللي كيقرر شحال تربح ولا تخسر.',
+  quiz:[
+   {q:`${N('0.10')} لوت ذهب على ${N('3,600')}، برافعة ${N('1:100')}. شحال المارجن؟`,a:['36 دولار','360 دولار','3,600 دولار'],ok:1,
+    why:`قيمة الصفقة:${F('0.10 × 100 × 3,600 = $36,000')}المارجن:${F('36,000 ÷ 100 = $360')}`},
+   {q:`عندك Buy ب ${N('0.02')} لوت ذهب، والثمن هبط 5 دولار. بدلتي الرافعة من ${N('1:100')} لـ ${N('1:500')}. شحال الخسارة؟`,a:['10 دولار','50 دولار','2 دولار'],ok:0,
+    why:`${N('0.02')} لوت كيساوي 2 دولار على كل دولار حركة:${F('5 × 2 = $10')}الرافعة ما داخلاش فهاد الحساب.`},
+   {q:'علاش الرافعة الكبيرة تقدر تكون خطيرة؟',a:['كتزيد السبريد','كتضاعف الخسارة ديال نفس اللوت','كتخليك تحل لوت كبير على الحساب'],ok:2,
+    why:'نفس اللوت كيخسر نفس الفلوس. ولكن ملي المارجن صغير، كيولي ساهل تحل لوت اللي حركة صغيرة ديالو كتمسح الحساب.'}]},
+ {id:6,title:'الـ Stop Loss والـ Take Profit',ready:1,toy:'sltp',words:1,
+  ask:'درتي Buy فالذهب ومشيتي تنعس. فالليل، الثمن هبط 30 دولار. شنو اللي كان يحبس الخسارة بكري؟',
+  guess:['Stop Loss','Take Profit','والو'],
+  guessSay:i=>(i===0?'آه. ':'لا، هو الـ Stop Loss. ')+'كيسد الصفقة بوحدو ملي كيوصل الثمن للحد اللي درتي، وخا تكون ناعس.',
+  text:[
+   'Stop Loss (الـ SL) هو ثمن كتحددو من قبل. إلا مشا السوق ضدك ووصل ليه، الصفقة كتسد بخسارة محدودة.',
+   'Take Profit (الـ TP) هو الهدف. إلا وصل ليه الثمن، الصفقة كتسد بالربح.',
+   'فـ Buy، الـ SL كيجي لتحت والـ TP لفوق. فـ Sell، العكس.',
+   `المقارنة بيناتهم سميتها R:R (المخاطرة مقابل الربح). SL على 5 دولار وTP على 10 دولار:${F('10 ÷ 5 = 2')}يعني ${N('1:2')}: كتخاطر ب 1 باش تربح 2.`,
+   'الهدف البعيد كيعطي نسبة كبيرة، ولكن الثمن كيوصل ليه أقل. وملي تحط الـ SL، ما تبعدوش من بعد: هكا الخسارة الصغيرة كتولي كبيرة.'],
+  sum:'قبل ما تدخل، عرف فين غادي تخرج إلا غلطتي، وفين غادي تخرج إلا صحيتي.',
+  quiz:[
+   {q:`درتي Sell على الذهب فـ ${N('3,600')}. فين يقدر يكون الـ SL؟`,a:['3,595','3,590','3,605'],ok:2,
+    why:`Sell كيخسر ملي كيطلع الثمن، يعني الـ SL كيجي لفوق. ${N('3,595')} و${N('3,590')} بلايص ديال الـ TP.`},
+   {q:`Buy فـ ${N('3,600')}، الـ SL فـ ${N('3,594')} والـ TP فـ ${N('3,612')}. شحال الـ R:R؟`,a:[N('1:2'),N('1:3'),N('1:1.5')],ok:0,
+    why:`المخاطرة:${F('3,600 − 3,594 = 6')}الهدف:${F('3,612 − 3,600 = 12')}النسبة:${F('12 ÷ 6 = 2')}`},
+   {q:'الثمن قرب للـ SL ديالك. شنو تدير؟',a:['نبعد الـ SL باش نعطيه فرصة','نخليه فبلاصتو','نزيد صفقة أخرى فنفس الاتجاه'],ok:1,
+    why:'الـ SL تحط ملي كنتي هادئ، وعليه حسبتي اللوت. إلا بعدتيه ولا زدتي صفقة، كتخسر كثر من اللي قررتي.'}]},
  {id:7,title:'شحال نخاطر',ready:1,toy:'risk',
   ask:`عندك ${N('$500')} وبغيتي تشري الذهب. الـ Stop Loss بعيد ب 5 دولار على الثمن. شحال من لوت غادي تدير؟`,
   guess:['0.01','0.10','0.50'],
@@ -218,7 +284,59 @@ const LESSONS=[
     why:`المسافة تضاعفات، يعني اللوت كيتقسم على جوج باش تبقى الخسارة هي هي:${F('10 ÷ (10 × 100) = 0.01 lot')}إلا خليتي ${N('0.02')}، كتخسر ${N('$20')}، يعني ${N('2%')} فبلاصة ${N('1%')}.`},
    {q:`خرج ليك فالحساب ${N('0.027')} لوت. شنو تحط فـ MT5؟`,a:['0.03 لوت','ما ندخلش حتى يخرج رقم مقاد','0.02 لوت'],ok:2,
     why:`كندورو ديما لتحت. ${N('0.03')} كتفوت الخسارة اللي حددتي، و ${N('0.02')} كتبقى تحت منها. والرقم المقاد ما ضروريش.`}]},
- {id:8,title:'نسبة الربح والـ R:R'},{id:9,title:'الهبطة'},{id:10,title:'النفسية والجورنال',bot:1}];
+ {id:8,title:'نسبة الربح والـ R:R',ready:1,toy:'edge',words:1,
+  ask:'واحد كيخسر 6 صفقات من كل 10. واش يقدر يكون رابح فالآخر؟',
+  guess:['لا','آه','غير بالزهر'],
+  guessSay:i=>(i===1?'آه. ':'يقدر. ')+`إلا كان كل ربح ديالو هو الدوبل ديال الخسارة:${F('4 × 2 − 6 × 1 = +2')}`,
+  text:[
+   'نسبة الربح (Win rate) بوحدها ما كتكفيش. خاصك تعرف حتى شحال كتربح ملي كتربح، وشحال كتخسر ملي كتخسر.',
+   'باش تسهال المقارنة، كنسميو الخسارة ديال صفقة وحدة R. إلا كنتي كتخاطر ب 10 دولار، 1R هي 10 دولار، و2R هي 20.',
+   `مثلاً، كتربح ${N('40%')} ديال الصفقات ب R:R ديال ${N('1:2')}:${F('40% × 2R = 0.8R')}${F('60% × 1R = 0.6R')}${F('0.8R − 0.6R = +0.2R')}يعني زائد ${N('0.2R')} فالصفقة، فالمتوسط.`,
+   `كل نسبة عندها حد. ب ${N('1:1')} خاصك تربح كثر من ${N('50%')}. ب ${N('1:2')}، كثر من ${N('33.3%')}.`,
+   'هادا متوسط كيبان غير مع بزاف ديال الصفقات. 10 صفقات قليلة باش تحكم.'],
+  sum:'ما تسولش غير شحال كتربح من مرة. سول حتى شحال كتربح فكل مرة.',
+  quiz:[
+   {q:`ب R:R ديال ${N('1:3')}، شحال خاصك تربح من صفقة باش تخرج بلا ربح بلا خسارة؟`,a:[N('33.3%'),N('25%'),N('50%')],ok:1,
+    why:`${F('1 ÷ (1 + 3) = 25%')}يعني ربح واحد ديال 3 كيغطي 3 خسارات ديال 1.`},
+   {q:`واحد كيربح ${N('70%')} ديال الصفقات. كل ربح هو ${N('0.3R')}، وكل خسارة هي ${N('1R')}. شنو كيوقع مع الوقت؟`,a:['كيربح','كيبقى بلا ربح بلا خسارة','كيخسر'],ok:2,
+    why:`${F('70% × 0.3R = 0.21R')}${F('30% × 1R = 0.30R')}${F('0.21R − 0.30R = −0.09R')}كيربح بزاف ديال المرات، ولكن الخسارات كبار.`},
+   {q:`نسبة ربح ${N('50%')} ب R:R ديال ${N('1:1.5')}. شحال المتوسط فالصفقة؟`,a:[N('+0.25R'),N('+0.5R'),N('0R')],ok:0,
+    why:`${F('50% × 1.5R = 0.75R')}${F('50% × 1R = 0.50R')}${F('0.75R − 0.50R = +0.25R')}`}]},
+ {id:9,title:'الهبطة',ready:1,toy:'dd',words:1,
+  ask:`الحساب هبط من ${N('$1,000')} لـ ${N('$500')}. شحال خاصو يربح باش يرجع لـ ${N('$1,000')}؟`,
+  guess:[N('50%'),N('75%'),N('100%')],
+  guessSay:i=>(i===2?'آه. ':'كثر من هكا: ')+`${N('100%')}. بقاو 500 دولار، وخاصها تربح 500 أخرى، يعني الدوبل.`,
+  text:[
+   'الهبطة (Drawdown) هي شحال نزل الحساب من أعلى رصيد وصل ليه.',
+   `كلما خسرتي، كيبقى ليك رصيد أقل باش ترجع. هبطة ديال ${N('20%')} خاصها ${N('25%')} باش ترجع، وهبطة ديال ${N('50%')} خاصها ${N('100%')}.`,
+   `والخسارات المتتابعة عادية. إلا كنتي كتربح نص الصفقات، احتمال تجيك 5 خسارات متتابعة ولا كثر وسط 100 صفقة هو ${N('81%')}.`,
+   `داكشي علاش المخاطرة الصغيرة كتفرق. 10 خسارات متتابعة ب ${N('1%')} كينقصو ${N('9.6%')} من الحساب. ب ${N('10%')} كينقصو ${N('65.1%')}.`,
+   'ما نقدروش نمنعو الخسارات. ولكن نقدرو نختارو شحال كتاخد كل وحدة.'],
+  sum:'السلسلة ديال الخسارة غادي تجي. المخاطرة الصغيرة هي اللي كتخليك باقي ملي تسالي.',
+  quiz:[
+   {q:`الحساب هبط ب ${N('20%')}. شحال خاصو يربح باش يرجع؟`,a:[N('25%'),N('20%'),N('40%')],ok:0,
+    why:`من ${N('$1,000')} كيبقاو ${N('$800')}، وخاصك ترجع ${N('$200')}:${F('200 ÷ 800 = 25%')}`},
+   {q:'جاوك 5 خسارات متتابعة. شنو كيعني هادشي؟',a:['الطريقة ديالك خايبة أكيد','الصفقة الجاية غادي تربح أكيد','يقدر يوقع حتى لطريقة مزيانة'],ok:2,
+    why:'5 متتابعة كتوقع بزاف وسط 100 صفقة، وبوحدها ما كتبين والو. والصفقة الجاية ما عارفاش شنو وقع قبل منها.'},
+   {q:`بديتي ب ${N('$1,000')} وكتخاطر ب ${N('10%')} من الرصيد اللي باقي. خسرتي جوج صفقات. شحال بقا؟`,a:['800 دولار','810 دولار','900 دولار'],ok:1,
+    why:`${F('$1,000 − $100 = $900')}${F('$900 − $90 = $810')}الخسارة الثانية محسوبة من 900، ماشي من ${N('1,000')}.`}]},
+ {id:10,title:'النفسية والجورنال',ready:1,toy:'revenge',words:1,links:[['حل الـ Journal فالبوت','https://t.me/AmzEdgeG3bot?start=journal'],['كمل معانا فالبوت','https://t.me/AmzEdgeG3bot']],
+  ask:'خسرتي 3 صفقات متتابعة، وكتقول: الجاية ندخل بالدوبل ونرجع كلشي. شنو رأيك؟',
+  guess:['فكرة مزيانة','فكرة خايبة','على حساب'],
+  guessSay:i=>(i===1?'آه. ':'شوف مزيان: ')+'المضاعفة كتخدم حتى كتجي سلسلة طويلة، وديك الساعة كتاخد كلشي. جربها لتحت.',
+  text:[
+   'من بعد الخسارة، كتجيك الرغبة ترجع فلوسك دابا. هادا هو التداول ديال الانتقام (Revenge trading): كتدخل بالزربة وب لوت كبر.',
+   `كاين اللي كيضاعف من بعد كل خسارة، حيت ربح واحد كيرجع كلشي. ولكن شوف 7 خسارات، بداية ب 1 دولار:${F('1+2+4+8+16+32+64 = $127')}والصفقة الجاية خاصها 128 دولار، وكلشي هادشي باش تربح دولار واحد.`,
+   'الحل هو قاعدة مكتوبة من قبل: نفس المخاطرة فكل صفقة، وفوقاش تحبس النهار.',
+   'والجورنال (Journal) كيخليك تشوف الأخطاء ديالك. كتب فكل صفقة علاش دخلتي، شحال خاطرتي، وشنو كنتي حاس. من بعد شهر، اللي كيتعاود كيبان.'],
+  sum:'ما ترجعش الخسارة بالزربة. نفس المخاطرة، وكتب كل صفقة.',
+  quiz:[
+   {q:'كتبدا ب 2 دولار وكتضاعف من بعد كل خسارة. خسرتي 4 متتابعة. شحال مشا فالمجموع؟',a:['16 دولار','30 دولار','8 دولار'],ok:1,
+    why:`${F('2 + 4 + 8 + 16 = $30')}${N('16')} هي غير الصفقة الرابعة بوحدها.`},
+   {q:'خسرتي 3 صفقات وراك معصب. القاعدة ديالك كتقول: 3 خسارات ونحبس. شنو تدير؟',a:['صفقة وحدة أخرى باش نرجع الخسارة','نبدل السوق ونكمل','نحبس اليوم'],ok:2,
+    why:'القاعدة تكتبات ملي كنتي هادئ، بالضبط لهاد اللحظة. السوق غادي يكون غدا، والحساب خاصو يبقى حتى هو.'},
+   {q:'شنو كتكتب فالجورنال؟',a:['كل صفقة: علاش دخلت، شحال خاطرت، وشنو وقع','غير الصفقات اللي ربحات','غير النتيجة بالدولار'],ok:0,
+    why:'النتيجة بوحدها ما كتقولش ليك فين كاين الغلط. السبب والمخاطرة هوما اللي كيوريو شنو كيتعاود.'}]}];
 
 // ---- فين وصل (كيبقى غير فهاد التليفون)
 const KEY='amzedge-academy-v1';let S={done:{},toy:{}};
@@ -233,7 +351,7 @@ function home(){
     return `<i style="--t:${t}%;--b:${100-t-h}%;--h:${t-5}%;--l:${94-t-h}%;--c:${c};--f:${d?'var(--win)':'var(--bg)'}"><b>${l.id}</b></i>`}).join('');
   $('#list').innerHTML=LESSONS.map(l=>{const d=S.done[l.id],o=isOpen(l);
     return `<li><button data-id="${l.id}" class="${o?'open':''}" ${o?'':'disabled'}><span class="k">${l.id}</span><span class="t">${l.title}</span><span class="s">${d!=null?`✓ سالا · ${N(d+'/3')}`:o?'محلول':l.ready?'مسدود':'قريب'}</span></button></li>`}).join('');
-  $('#start').textContent=Object.keys(S.done).length?'كمل':'بدا';$('#start').onclick=()=>open_(next.id);
+  $('#start').textContent=LESSONS.every(l=>S.done[l.id]!=null)?'عاود الدروس':Object.keys(S.done).length?'كمل':'بدا';$('#start').onclick=()=>open_(next.id);
 }
 // ---- الربط مع الحساب (window.ACADEMY كيجي من برا، وبلا بيه كلشي كيخدم عادي)
 const open_=id=>{id=+id;if(window.ACADEMY?.needAccount(id))return;location.hash='lesson-'+id};
@@ -260,7 +378,146 @@ const aria=(h,o)=>{for(const k in o)h.setAttribute('aria-value'+k,o[k])};
 const PAST=[[-8,-30,-38,2],[-30,-22,-42,-14],[-22,-46,-54,-16],[-46,-34,-52,-26],[-34,-6,-38,2],[-6,-14,-24,6],[-14,20,-18,30],[20,12,6,28],[12,32,8,44],[32,14,8,38],[14,18,4,28],[18,-4,-10,22],[-4,8,-12,16],[8,0,-6,14]];
 const past=(zx,EY)=>{const cw=(zx-14)/PAST.length;return PAST.map(([o,c,hi,lo],i)=>{const x=10+i*cw+cw/2,k=c<o?'#4fa8ff':'#ff6468';return `<path d="M${x} ${EY+hi}V${EY+lo}" stroke="${k}" stroke-width="2"/><rect x="${x-cw*.32}" y="${EY+Math.min(o,c)}" width="${cw*.64}" height="${Math.max(3,Math.abs(o-c))}" rx="1.5" fill="${k}"/>`}).join('')};
 const LOTS=[.01,.02,.05,.1,.2,.5,1];
+const sg=(v,d)=>(v>0?'+$':v<0?'−$':'$')+num(Math.abs(v),d);
+// كيربط السلايدر والأزرار − و + بنفس الدالة
+function wire(box,c){for(const k in c)$('#'+k,box).oninput=e=>c[k](+e.target.value);
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)c[b.dataset.c](+$('#'+b.dataset.c,box).value+ +b.dataset.s*(+$('#'+b.dataset.c,box).step||1))})}
+const show=(box,id,v,html,txt)=>{const r=$('#'+id,box);r.value=v;r.setAttribute('aria-valuetext',txt??v);$('#'+id+'v',box).innerHTML=html};
+const watch=(ch,f)=>{const ro=new ResizeObserver(f);ro.observe(ch);return()=>ro.disconnect()};
+const HD=(id,t)=>`<div id="${id}" class="sl" role="slider" tabindex="0" aria-label="${t}" aria-orientation="vertical"><span dir="ltr"></span></div>`;
+const LI=a=>a.map(([t,f])=>`<li><span>${t}</span>${N(f)}</li>`).join('');
 const TOYS={
+value(box){
+  const s={m:'eur',l:3,d:{gold:3,eur:25,btc:500}},o=S.toy.value;
+  if(o&&MARKETS[o.m]&&LOTS[o.l]&&o.d&&Object.keys(MARKETS).every(k=>Math.abs(o.d[k])<=MARKETS[k].max))Object.assign(s,o);
+  box.innerHTML=`<h2>جر الثمن وشوف قيمة الحركة</h2><div class="seg">${Object.entries(MARKETS).map(([k,m])=>`<button data-m="${k}">${m.name}</button>`).join('')}</div>
+  <div id="ch"><svg aria-hidden="true"></svg>${HD('sl','الثمن دابا')}</div>
+  <div class="out" aria-live="polite"><div><small>قيمة الحركة</small><strong id="vl" dir="ltr"></strong></div><div><small id="ul"></small><strong id="un" dir="ltr"></strong></div></div>
+  ${row('lt','اللوت',LOTS.length-1)}<ol class="steps"></ol>
+  <h3 style="margin-top:20px;font-size:17px">نفس اللوت فالأسواق الثلاثة</h3><ol class="steps" id="cmp" style="margin-top:6px"></ol>
+  <p class="note">± حيت الحركة تقدر تكون ربح ولا خسارة، على حساب Buy ولا Sell. الأثمنة غير مثال.</p>`;
+  const ch=$('#ch',box),svg=$('svg',ch),h=$('#sl',box),EY=135,M=()=>MARKETS[s.m],D=()=>s.d[s.m],yOf=()=>EY-D()/M().max*105;
+  function chart(){const w=ch.clientWidth;if(!w)return;const zx=w*.6,y=yOf();
+    svg.innerHTML=`<rect x="${zx}" y="${Math.min(y,EY)}" width="${w-zx}" height="${Math.abs(y-EY)}" fill="#f2f5ff" opacity=".16"/>${past(zx,EY)}<path d="M0 ${EY}H${w}" stroke="#f2f5ff" stroke-width="2" stroke-dasharray="5 5"/><text x="14" y="${EY+(D()>=0?70:-70)}" fill="#f2f5ff">${num(M().price,M().dp)}</text>`;
+    h.style.top=y+'px';h.style.setProperty('--hc','#f2f5ff');$('span',h).textContent='↕ '+num(M().price+D()*M().tick,M().dp)}
+  function draw(){const m=M(),d=D(),a=Math.abs(d),lot=LOTS[s.l],per=cent(lot*m.usd),v=cent(lossOf(s.m,lot,a));
+    $$('[data-m]',box).forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===s.m));
+    $('#vl',box).textContent=(v?'±$':'$')+num(v,2);$('#ul',box).textContent=s.m==='eur'?'كل بيپ كيساوي':'كل دولار حركة كيساوي';$('#un',box).textContent='$'+num(per,2);
+    show(box,'lt',s.l,N(lot.toFixed(2)),lot);aria(h,{min:-m.max,max:m.max,now:d,text:d+' '+m.unit});
+    $('.steps',box).innerHTML=LI([['الثمن تحرك',`${num(a)} ${s.m==='eur'?'pips':'$'}`],['قيمة الوحدة',`${lot} × $${m.usd} = $${num(per)}`],['قيمة الحركة',`${num(a)} × $${num(per)} = $${num(v)}`]]);
+    $('#cmp',box).innerHTML=LI([['الذهب، على كل دولار','$'+num(lot*100,2)],['EURUSD، على كل بيپ','$'+num(lot*10,2)],['BTC، على كل دولار','$'+num(lot,2)]]);
+    chart();S.toy.value={m:s.m,l:s.l,d:s.d};save()}
+  const set=v=>{const m=M();v=clamp(snap(v,m.step),-m.max,m.max);if(v!==D()){s.d[s.m]=v;draw()}};
+  drag(h,yOf,y=>set((EY-y)/105*M().max),k=>set(D()+k*M().step));
+  wire(box,{lt:v=>{s.l=clamp(v,0,LOTS.length-1);draw()}});$('.seg',box).onclick=e=>{const b=e.target.closest('button');if(b){s.m=b.dataset.m;draw()}};
+  draw();return watch(ch,chart);
+},
+lever(box){
+  const LEV=[30,50,100,200,500,1000],E=3600,BAL=1000,s={v:2,l:0,p:3610},o=S.toy.lever;if(o&&LEV[o.v]&&LOTS[o.l]&&Math.abs(o.p-E)<=15)Object.assign(s,o);
+  box.innerHTML=`<h2>بدل الرافعة وشوف شنو كيتبدل</h2>${row('lv','الرافعة',LEV.length-1)}
+  <div class="out" aria-live="polite" style="margin-top:18px"><div><small>المارجن المحجوز</small><strong id="mg" dir="ltr"></strong></div><div><small id="wd"></small><strong id="pl" dir="ltr"></strong></div></div>
+  <div id="ch"><svg aria-hidden="true"></svg>${HD('sl','الثمن دابا')}</div>
+  <div id="mbar" aria-hidden="true"><i style="background:var(--ink)"></i></div><p id="warn" style="min-height:5.3em"></p>
+  ${row('lt','اللوت ديال الذهب',LOTS.length-1)}<ol class="steps"></ol>
+  <p class="note">حساب ديال ${usd(BAL)} وصفقة Buy، غير مثال. كاين بروكرات كينقصو الرافعة فالأخبار ولا ملي كيكبر اللوت.</p>`;
+  const ch=$('#ch',box),svg=$('svg',ch),h=$('#sl',box),EY=135,yOf=()=>EY-(s.p-E)*7;
+  function chart(){const w=ch.clientWidth;if(!w)return;const zx=w*.6,y=yOf(),d=s.p-E,c=d>0?'#4fa8ff':d<0?'#ff6468':'#f2f5ff';
+    svg.innerHTML=`<rect x="${zx}" y="${Math.min(y,EY)}" width="${w-zx}" height="${Math.abs(y-EY)}" fill="${c}" opacity=".25"/>${past(zx,EY)}<path d="M0 ${EY}H${w}" stroke="#f2f5ff" stroke-width="2" stroke-dasharray="5 5"/><text x="14" y="${EY+(d>=0?70:-70)}" fill="#f2f5ff">Buy 3,600.00</text>`;
+    h.style.top=y+'px';h.style.setProperty('--hc',c);$('span',h).textContent='↕ '+num(s.p,2)}
+  function draw(){const L=LEV[s.v],lot=LOTS[s.l],g=marginOf(lot,E,L),v=pnl('gold','buy',lot,E,s.p),no=g>BAL,pl=$('#pl',box);
+    show(box,'lv',s.v,N('1:'+L),'1:'+L);show(box,'lt',s.l,N(lot.toFixed(2)),lot);
+    $('#mg',box).textContent='$'+num(g,2);pl.textContent=no?'—':sg(v,2);pl.className=no?'':v>0?'b':v<0?'r':'';$('#wd',box).textContent=no?'ما كتتحلش':v>0?'ربح':v<0?'خسارة':'بلا ربح بلا خسارة';
+    $('#mbar i',box).style.width=Math.min(100,g/BAL*100)+'%';
+    $('#warn',box).innerHTML=no?`المارجن كثر من الحساب ديال ${usd(BAL)}. هاد الصفقة ما كتتحلش.`:BAL+v<g?`<span class="r">خطر:</span> الخسارة خلات فالحساب ${BAL+v<=0?'والو':usd(BAL+v)}، تحت المارجن. البروكر كيقدر يسد الصفقة بوحدو (Stop Out).`:`محجوز ${pc(g/BAL*100)} من حساب ديال ${usd(BAL)}. بدل الرافعة: المارجن كيتبدل، والربح ولا الخسارة ما كيتحركش.`;
+    aria(h,{min:E-15,max:E+15,now:s.p,text:s.p+' دولار'});
+    $('.steps',box).innerHTML=LI([['قيمة الصفقة',`${lot} × 100 × 3,600 = $${num(lot*100*E)}`],['المارجن',`${num(lot*100*E)} ÷ ${L} = $${num(g)}`],['الربح ولا الخسارة (بلا رافعة)',`${s.p<E?'−':''}${num(Math.abs(s.p-E))} × ${num(lot*100)} = ${v<0?'−':''}$${num(Math.abs(v))}`]]);
+    chart();S.toy.lever={...s};save()}
+  const set=p=>{p=clamp(snap(p,.5),E-15,E+15);if(p!==s.p){s.p=p;draw()}};
+  drag(h,yOf,y=>set(E+(EY-y)/7),k=>set(s.p+k*.5));wire(box,{lv:v=>{s.v=clamp(v,0,LEV.length-1);draw()},lt:v=>{s.l=clamp(v,0,LOTS.length-1);draw()}});
+  draw();return watch(ch,chart);
+},
+sltp(box){
+  const E=3600,K=7.4,s={side:'buy',l:0,sl:5,tp:10},o=S.toy.sltp;if(o&&['buy','sell'].includes(o.side)&&LOTS[o.l]&&['sl','tp'].every(k=>o[k]>=3.5&&o[k]<=15))Object.assign(s,o);
+  box.innerHTML=`<h2>جر الـ SL والـ TP</h2><div class="seg two"><button data-m="buy">Buy (شراء)</button><button data-m="sell">Sell (بيع)</button></div>
+  <div id="ch"><svg aria-hidden="true"></svg>${HD('tp','المسافة ديال الـ Take Profit')}${HD('sl','المسافة ديال الـ Stop Loss')}</div>
+  <div class="out tri" aria-live="polite"><div><small>إلا ضرب الـ SL</small><strong id="ls" class="r" dir="ltr"></strong></div><div><small>إلا ضرب الـ TP</small><strong id="gn" class="b" dir="ltr"></strong></div><div><small>R:R</small><strong id="rr" dir="ltr"></strong></div></div>
+  ${row('lt','اللوت ديال الذهب',LOTS.length-1)}<ol class="steps"></ol>
+  <p class="note">الثمن غير مثال، والحساب بلا سبريد. فالأخبار الثمن يقدر ينقز على الـ SL، والخسارة تكون كبر شوية.</p>`;
+  const ch=$('#ch',box),svg=$('svg',ch),EY=135,H={sl:$('#sl',box),tp:$('#tp',box)},dir=k=>(k==='tp')===(s.side==='buy')?-1:1,yOf=k=>EY+dir(k)*s[k]*K,at=k=>E-dir(k)*s[k];
+  function chart(){const w=ch.clientWidth;if(!w)return;const zx=w*.5,r=(k,c)=>{const y=yOf(k);return `<rect x="${zx}" y="${Math.min(y,EY)}" width="${w-zx}" height="${Math.abs(y-EY)}" fill="${c}" opacity=".25"/>`};
+    svg.innerHTML=r('sl','#ff6468')+r('tp','#4fa8ff')+past(zx,EY)+`<path d="M0 ${EY}H${w}" stroke="#f2f5ff" stroke-width="2" stroke-dasharray="5 5"/><text x="14" y="${EY+66}" fill="#f2f5ff">${s.side==='buy'?'Buy':'Sell'} 3,600.00</text>`;
+    for(const k in H){H[k].style.top=yOf(k)+'px';H[k].style.setProperty('--hc',k==='tp'?'#4fa8ff':'#ff6468');$('span',H[k]).textContent=`↕ ${k.toUpperCase()} ${num(at(k),2)}`}}
+  function draw(){const lot=LOTS[s.l],a=cent(lossOf('gold',lot,s.sl)),b=cent(lossOf('gold',lot,s.tp));
+    $$('[data-m]',box).forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===s.side));
+    $('#ls',box).textContent='−$'+num(a,a%1?2:0);$('#gn',box).textContent='+$'+num(b,b%1?2:0);$('#rr',box).textContent='1:'+num(s.tp/s.sl);
+    show(box,'lt',s.l,N(lot.toFixed(2)),lot);for(const k in H)aria(H[k],{min:3.5,max:15,now:s[k],text:s[k]+' دولار'});
+    $('.steps',box).innerHTML=LI([['الخسارة',`${num(s.sl)} × $${num(lot*100)} = $${num(a)}`],['الربح',`${num(s.tp)} × $${num(lot*100)} = $${num(b)}`],['النسبة',`${num(s.tp)} ÷ ${num(s.sl)} = ${num(s.tp/s.sl)}`]]);
+    chart();S.toy.sltp={...s};save()}
+  const set=(k,v)=>{v=clamp(snap(v,.5),3.5,15);if(v!==s[k]){s[k]=v;draw()}};
+  for(const k in H)drag(H[k],()=>yOf(k),y=>set(k,dir(k)*(y-EY)/K),n=>set(k,s[k]-dir(k)*n*.5));
+  wire(box,{lt:v=>{s.l=clamp(v,0,LOTS.length-1);draw()}});$('.seg',box).onclick=e=>{const b=e.target.closest('button');if(b){s.side=b.dataset.m;draw()}};
+  draw();return watch(ch,chart);
+},
+edge(box){
+  const s={w:40,r:2},o=S.toy.edge;if(o&&o.w>=5&&o.w<=95&&o.r>=.5&&o.r<=5)Object.assign(s,o);
+  box.innerHTML=`<h2>جر النقطة: فين كتبدا تربح؟</h2><div id="ch"><svg aria-hidden="true"></svg><div class="pt" aria-hidden="true" style="cursor:move"><small dir="ltr"></small><span dir="ltr"></span></div></div>
+  <div class="out" aria-live="polite"><div><small>المتوسط فالصفقة</small><strong id="ex" dir="ltr"></strong></div><div><small>الحد باش ما تخسرش</small><strong id="ev" dir="ltr"></strong></div></div><p id="warn" style="min-height:3.5em"></p>
+  <button id="hit">دوز 100 صفقة</button>${row('wr','نسبة الربح',95)}${row('rr','الـ R:R',5)}<ol class="steps"></ol>
+  <p class="note">الحساب بلا سبريد وبلا Commission، وهوما كيطلعو الحد شوية. الـ 100 صفقة كيخرجو بالزهر على حساب النسبة اللي ختاريتي.</p>`;
+  const ch=$('#ch',box),svg=$('svg',ch),h=$('.pt',ch),wr=$('#wr',box),rr=$('#rr',box);wr.min=wr.step=5;rr.min=rr.step=.5;let W=0;
+  const X=r=>44+(r-.5)/4.5*(W-88),Y=w=>30+(95-w)/90*205;let run='';
+  function chart(){W=ch.clientWidth;if(!W)return;const c=[];for(let r=.5;r<=5.001;r+=.1)c.push(X(r).toFixed(1)+' '+Y(evenAt(r)).toFixed(1));
+    const L='M0 '+Y(evenAt(.5))+'L'+c.join('L')+'L'+W+' '+Y(evenAt(5));
+    svg.innerHTML=`<path d="${L}V0H0Z" fill="#4fa8ff" opacity=".2"/><path d="${L}V270H0Z" fill="#ff6468" opacity=".24"/><path d="${L}" fill="none" stroke="#f2f5ff" stroke-width="2.5"/><text x="${W-16}" y="34" text-anchor="end" fill="#4fa8ff">رابح</text><text x="16" y="222" fill="#ff8a8d">خاسر</text><text x="${W-14}" y="260" text-anchor="end" fill="#a9b5d1">R:R →</text><text x="14" y="24" fill="#a9b5d1">Win % ↑</text>`;
+    h.style.left=X(s.r)+'px';h.style.top=Y(s.w)+'px';$('small',h).textContent=s.w+'%';$('span',h).textContent='1:'+s.r}
+  function draw(keep){if(!keep)run='';const e=expect(s.w,s.r),v=evenAt(s.r),x=$('#ex',box),t=e>0?'+':e<0?'−':'';
+    x.textContent=t+(+Math.abs(e).toFixed(3))+'R';x.className=e>0?'b':e<0?'r':'';$('#ev',box).textContent=num(v,Number.isInteger(+v.toFixed(1))?0:1)+'%';
+    $('#warn',box).innerHTML=run||(e>0?`رابح فالمتوسط: كتربح ${N(s.w+'%')} والحد هو ${pc(v)}.`:e<0?`خاسر فالمتوسط: كتربح ${N(s.w+'%')} وخاصك كثر من ${pc(v)}.`:'على الحد بالضبط: بلا ربح بلا خسارة، قبل السبريد.');
+    show(box,'wr',s.w,N(s.w+'%'),s.w+'%');show(box,'rr',s.r,N('1:'+s.r),'1:'+s.r);
+    const a=s.w*s.r/100,b=(100-s.w)/100;$('.steps',box).innerHTML=LI([['شحال كيجيب الربح',`${s.w}% × ${s.r}R = ${+a.toFixed(3)}R`],['شحال كتاخد الخسارة',`${100-s.w}% × 1R = ${+b.toFixed(3)}R`],['الفرق',`${+a.toFixed(3)} − ${+b.toFixed(3)} = ${t}${+Math.abs(e).toFixed(3)}R`]]);
+    chart();S.toy.edge={...s};save()}
+  const set=(w,r)=>{w=clamp(snap(w,5),5,95);r=clamp(snap(r,.5),.5,5);if(w!==s.w||r!==s.r){s.w=w;s.r=r;draw()}};let off=null;
+  h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);off=[e.clientX-X(s.r),e.clientY-Y(s.w)]};
+  h.onpointermove=e=>{if(off)set(95-(e.clientY-off[1]-30)/205*90,.5+(e.clientX-off[0]-44)/(W-88)*4.5)};h.onpointerup=h.onpointercancel=()=>{off=null};
+  wire(box,{wr:v=>set(v,s.r),rr:v=>set(s.w,v)});
+  $('#hit',box).onclick=()=>{let k=0;for(let i=0;i<100;i++)if(Math.random()*100<s.w)k++;const t=k*s.r-(100-k);run=`ربحو ${k} وخسرو ${100-k}. النتيجة: <span class="${t>=0?'b':'r'}">${N((t>0?'+':t<0?'−':'')+num(Math.abs(t))+'R')}</span>. عاود ورك: كل مرة كتخرج حاجة أخرى.`;draw(true)};
+  draw();return watch(ch,chart);
+},
+dd(box){
+  const RK=[.5,1,2,3,5,10,20],s={r:1,n:10},o=S.toy.dd;if(o&&RK[o.r]&&o.n>=1&&o.n<=20)Object.assign(s,o);
+  box.innerHTML=`<h2>شنو كتدير سلسلة ديال الخسارة؟</h2><div id="ch"><svg aria-hidden="true"></svg></div>
+  <div class="out" aria-live="polite"><div><small>الحساب نقص</small><strong id="dn" class="r" dir="ltr"></strong></div><div><small>باش يرجع خاصو</small><strong id="up" dir="ltr"></strong></div></div>
+  ${row('rk','المخاطرة فالصفقة',RK.length-1)}${row('ns','الخسارات المتتابعة',20)}<ol class="steps"></ol>
+  <p class="note">كل خسارة محسوبة من الرصيد اللي باقي. الاحتمال محسوب على 100 صفقة، وكل صفقة فيها ${N('50%')} ربح و${N('50%')} خسارة.</p>`;
+  const ch=$('#ch',box),svg=$('svg',ch);$('#ns',box).min=1;const left=i=>1000*Math.pow(1-RK[s.r]/100,i);
+  function chart(){const w=ch.clientWidth;if(!w)return;const n=s.n+1,bw=(w-32)/n,B=225,H=165;let t='';
+    for(let i=0;i<n;i++){const v=left(i)/1000*H,x=16+i*bw,g=Math.min(4,bw*.2);t+=`<rect x="${x}" y="${B-H}" width="${bw-g}" height="${H-v}" fill="#ff6468" opacity=".3"/><rect x="${x}" y="${B-v}" width="${bw-g}" height="${v}" fill="#4fa8ff"/>`}
+    svg.innerHTML=t+`<text x="16" y="42" fill="#f2f5ff">$1,000</text><text x="${w-16}" y="42" text-anchor="end" fill="#f2f5ff">$${num(left(s.n),2)}</text><text x="16" y="250" fill="#a9b5d1">0</text><text x="${w-16}" y="250" text-anchor="end" fill="#a9b5d1">${s.n} losses</text>`}
+  function draw(){const r=RK[s.r],d=drawdown(r,s.n),u=recover(d),p=streak(100,s.n,.5);
+    $('#dn',box).textContent='−'+num(d,1)+'%';$('#up',box).textContent='+'+num(u,u>=1000?0:1)+'%';show(box,'rk',s.r,N(r+'%'),r+'%');show(box,'ns',s.n,N(s.n));
+    $('.steps',box).innerHTML=LI([['بداية الحساب','$1,000'],['من بعد الخسارات',`$1,000 − ${num(d,1)}% = $${num(left(s.n),2)}`],['احتمال هاد السلسلة ولا كثر',p>99.9?'> 99.9%':p<.1?'< 0.1%':num(p,1)+'%']]);
+    chart();S.toy.dd={...s};save()}
+  wire(box,{rk:v=>{s.r=clamp(v,0,RK.length-1);draw()},ns:v=>{s.n=clamp(v,1,20);draw()}});draw();return watch(ch,chart);
+},
+revenge(box){
+  const BAL=200,DEF=[1,1,0,0,0,0,0,0,0,1],s={q:[...DEF]},o=S.toy.revenge;if(o&&Array.isArray(o.q)&&o.q.length===10)s.q=o.q.map(x=>x?1:0);
+  box.innerHTML=`<h2>نفس الصفقات، جوج طرق</h2><p class="note" style="margin-top:4px">ورك على أي صفقة باش تبدلها من ربح لخسارة.</p><div id="seq" dir="ltr">${s.q.map((_,i)=>`<button data-i="${i}"></button>`).join('')}</div>
+  <div id="ch"><svg aria-hidden="true"></svg></div>
+  <div class="out" aria-live="polite"><div><small>مخاطرة ثابتة</small><strong id="fx" dir="ltr"></strong></div><div><small>كيضاعف من بعد الخسارة</small><strong id="db" class="r" dir="ltr"></strong></div></div><p id="warn" style="min-height:5.3em"></p>
+  <div class="seg two"><button data-z="def">7 خسارات متتابعة</button><button data-z="rnd">10 صفقات بالزهر</button></div><ol class="steps"></ol>
+  <p class="note">حساب ديال ${usd(BAL)}، كل صفقة كتبدا ب ${usd(1)}، وR:R ديال ${N('1:1')}. كاين اللي كيضاعف كيرجع لـ ${usd(1)} من بعد كل ربح.</p>`;
+  const ch=$('#ch',box),svg=$('svg',ch);let A,B;
+  function chart(){const w=ch.clientWidth;if(!w)return;const all=[...A.eq,...B.eq],lo=Math.min(...all)-4,hi=Math.max(...all)+4,X=i=>16+i*(w-32)/10,Y=v=>40+(hi-v)/(hi-lo)*175,L=e=>'M'+e.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L'),z=B.eq.length-1;
+    svg.innerHTML=`<path d="M0 ${Y(BAL)}H${w}" stroke="#a9b5d1" stroke-width="1.5" stroke-dasharray="4 5"/><path d="${L(B.eq)}" fill="none" stroke="#ff6468" stroke-width="3" stroke-dasharray="9 4"/><path d="${L(A.eq)}" fill="none" stroke="#f2f5ff" stroke-width="3.5"/><circle cx="${X(z)}" cy="${Y(B.end)}" r="6" fill="#ff6468"/><circle cx="${X(10)}" cy="${Y(A.end)}" r="6" fill="#f2f5ff"/><path d="M16 250h26" stroke="#f2f5ff" stroke-width="3.5"/><text x="48" y="255" fill="#f2f5ff">ثابتة</text><path d="M120 250h26" stroke="#ff6468" stroke-width="3" stroke-dasharray="9 4"/><text x="152" y="255" fill="#ff8a8d">مضاعفة</text>`}
+  function draw(){A=ladder(s.q,BAL,1,false);B=ladder(s.q,BAL,1,true);
+    $$('#seq button',box).forEach((b,i)=>{b.className=s.q[i]?'w':'x';b.textContent=s.q[i]?'✓ ربح':'✗ خسارة';b.setAttribute('aria-label',`الصفقة ${i+1}: ${s.q[i]?'ربح':'خسارة'}`)});
+    $('#fx',box).textContent='$'+num(A.end);$('#db',box).textContent='$'+num(B.end);
+    $('#warn',box).innerHTML=B.need?`اللي كيضاعف وقف: الصفقة الجاية خاصها ${usd(B.need)} وما بقا عندو غير ${usd(B.end)}. اللي ثابت باقي عندو ${usd(A.end)}.`:B.end>A.end?`هنا المضاعفة ربحات كثر، وهادشي هو اللي كيغلط الناس. ولكن وصلات لصفقة ديال ${usd(B.max)} باش تربح دولار. جرب 7 خسارات متتابعة.`:B.end<A.end?`المضاعفة خسرات كثر، ووصلات لصفقة ديال ${usd(B.max)}.`:'هنا بحال بحال، حيت ما جاتش خسارات متتابعة كثيرة.';
+    $('.steps',box).innerHTML=LI([['أكبر صفقة، ثابتة','$'+num(A.max)],['أكبر صفقة، مضاعفة','$'+num(B.max)],['النتيجة، ثابتة',sg(A.end-BAL)],['النتيجة، مضاعفة',sg(B.end-BAL)]]);
+    chart();S.toy.revenge={q:s.q};save()}
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i)s.q[b.dataset.i]^=1;else s.q=b.dataset.z==='def'?[...DEF]:s.q.map(()=>Math.random()<.5?1:0);draw()};
+  draw();return watch(ch,chart);
+},
 pnl(box){
   const E=3600,s={side:'buy',l:2,p:3604},o=S.toy.pnl;
   if(o&&['buy','sell'].includes(o.side)&&LOTS[o.l]&&o.p>=3590&&o.p<=3610)Object.assign(s,o);
@@ -414,7 +671,7 @@ function lesson(l){
   function finish(n){
     const pass=n>=2,end=$('#end');if(pass){S.done[l.id]=Math.max(n,S.done[l.id]||0);save();told()}
     const go=pass&&nx&&isOpen(nx);
-    end.innerHTML=`<h2>${N(n+' / 3')} ${pass?'· سالا الدرس ✓':'· خاصك 2 على الأقل'}</h2><p>${pass?(go?`الدرس الجاي: ${nx.title}.`:nx?`الدرس الجاي «${nx.title}» قريب.`:'سالاو الدروس.'):'رجع للتجربة شوية، ومن بعد عاود الأسئلة.'}</p><div class="row">${go?'<button class="go" id="nx">الدرس الجاي</button>':''}${pass&&l.bot?'<a href="https://t.me/AmzEdgeG3bot">كمل معانا فالبوت</a>':''}${pass?'':'<button class="go" id="tt">رجع للتجربة</button>'}<button id="again">عاود الأسئلة</button><button id="hm">الدروس</button></div>`;
+    end.innerHTML=`<h2>${N(n+' / 3')} ${pass?'· سالا الدرس ✓':'· خاصك 2 على الأقل'}</h2><p>${pass?(go?`الدرس الجاي: ${nx.title}.`:nx?`الدرس الجاي «${nx.title}» قريب.`:'ساليتي المستوى 1، الأساسيات.'):'رجع للتجربة شوية، ومن بعد عاود الأسئلة.'}</p><div class="row">${go?'<button class="go" id="nx">الدرس الجاي</button>':''}${pass&&l.links?l.links.map(a=>`<a class="link" href="${a[1]}" target="_blank" rel="noopener">${a[0]}</a>`).join(''):''}${pass?'':'<button class="go" id="tt">رجع للتجربة</button>'}<button id="again">عاود الأسئلة</button><button id="hm">الدروس</button></div>`;
     end.hidden=false;if(go)$('#nx').onclick=()=>open_(nx.id);if(!pass)$('#tt').onclick=()=>$('#toy').scrollIntoView();
     $('#hm').onclick=()=>{location.hash=''};
     $('#again').onclick=()=>{left=3;right.length=0;end.hidden=true;$$('.q',el).forEach(w=>{const hb=$$('button',w);for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[hb[i],hb[j]]=[hb[j],hb[i]]}hb.forEach(b=>w.insertBefore(b,$('p',w)));$('p',w).innerHTML='';$$('button',w).forEach(b=>{b.disabled=false;b.className='';$('.v',b).textContent=''})});$('#quiz').scrollIntoView()};
