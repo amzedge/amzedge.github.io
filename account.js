@@ -82,6 +82,7 @@ const say=e=>e?.net?'ما كاينش الكونيكسيون. شوف الأنتر
 
 /* ---- فين وصل ---- */
 const local=()=>{let d={};try{d=JSON.parse(localStorage.getItem(PAGE_KEY))?.done||{}}catch{}return{...d,...last}};
+const mine=()=>Object.keys(clean(local())).filter(k=>k<=100).length;      // 101-110 هوما التمارين
 const clean=d=>Object.fromEntries(Object.entries(d).filter(([k,v])=>/^\d{1,3}$/.test(k)&&v>=2).map(([k,v])=>[k,Math.min(3,v)]));
 async function sync(){
   const all=await rpc('save_progress',{p_done:clean(local())})||{};last={...last,...all};try{window.ACADEMY_LOAD?.(all)}catch{}
@@ -106,6 +107,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2
 label.c{display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:16px;line-height:1.6;cursor:pointer}label.c input{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--win)}
 .err{color:var(--lose);font-weight:700;min-height:1.7em;margin-top:8px}.small{font-size:14px;color:var(--soft);margin-top:14px}
 #code{width:100%;height:76px;margin-top:22px;text-align:center;direction:ltr;letter-spacing:.42em;padding:0 0 0 .42em;font-size:36px;font-weight:900;color:var(--ink);background:var(--up);border:2px solid var(--win);border-radius:14px}
+a.go{display:flex;align-items:center;justify-content:center;border-radius:12px;padding:8px 14px;font-weight:700;text-decoration:none}a.go:focus-visible{outline:3px solid #fff;outline-offset:2px}a.go.two{background:var(--up);border:1px solid var(--win);color:var(--ink)}#tg:not(:empty){margin:14px 0}#tg .small{margin-top:8px}
 canvas{display:block;width:100%;height:auto;margin:20px 0;border-radius:6px}.ok{color:var(--win);font-weight:900}
 .row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.row button{width:auto;min-height:44px}.red{color:var(--lose)}
 </style><div id="w" role="dialog" aria-modal="true" aria-label="حساب الأكاديمية"><main id="m"></main></div>`;
@@ -121,7 +123,7 @@ const nameBox=()=>`<label class="f">السمية (هي اللي كتكون فا�
 const ticks=()=>`<label class="c"><input type="checkbox" id="age" ${S.age?'checked':''}><span>عندي 18 عام ولا كثر، وموافق على <button class="in txt" id="terms" type="button">شروط الاستعمال</button>.</span></label><label class="c"><input type="checkbox" id="news" ${S.news?'checked':''}><span>بغيت توصلني الدروس الجداد والعروض فالإيميل (اختياري).</span></label>`;
 const nameBad=()=>S.name.trim().length<2?'كتب السمية ديالك.':!S.age?'خاصك توافق على الشروط باش تكمل.':'';
 
-function form(msg=''){const n=S.mode==='new',d=Object.keys(clean(local())).length;
+function form(msg=''){const n=S.mode==='new',d=mine();
   paint(bar(1)+`<h1>${n?(d>=FREE?'مزيان. صاوب حسابك وكمل':'صاوب حسابك'):'مرحبا بيك مرة أخرى'}</h1><p class="soft">${n?'فابور، وما كاينش مودباس. كتاخد شهادة ملي تسالي كل مستوى.':'عطينا الإيميل ديالك وغادي يوصلك كود باش تدخل.'}</p>
   <div class="tabs" role="tablist"><button role="tab" data-m="new" aria-selected="${n}">حساب جديد</button><button role="tab" data-m="in" aria-selected="${!n}">عندي حساب</button></div>
   ${n?nameBox():''}<label class="f">الإيميل<input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="you@gmail.com" value="${esc(S.email)}"></label>${n?ticks():''}
@@ -157,7 +159,7 @@ async function enter(){
   if(open_())welcome(!p)}
 function profile(msg=''){paint(bar(3)+`<h1>باقي غير السمية</h1><p class="soft">الإيميل ديالك تأكد.</p>${nameBox()}${ticks()}<p class="err" aria-live="polite">${msg}</p><button class="go" id="sv">سجل</button>`);
   $('#terms').onclick=()=>{keep();terms(profile)};$('#sv').onclick=async()=>{keep();const b=nameBad();if(b)return err(b);$('#sv').disabled=true;try{await enter()}catch(e){if($('#sv')){$('#sv').disabled=false;err(say(e))}}}}
-function welcome(isNew){const n=Object.keys(clean(local())).length;
+function welcome(isNew){const n=mine();
   paint(bar(3)+`<h1>${isNew?'الحساب ديالك واجد':'مرحبا '+esc(me.name)} <span class="ok">✓</span></h1><p class="soft">${n?`${N(n)} ${n===1?'درس محفوظ':n===2?'جوج دروس محفوظين':n<11?'دروس محفوظين':'درس محفوظين'} فالحساب ديالك. تقدر تكمل من أي تليفون.`:'من دابا، فين وصلتي كيتحفظ فالحساب ديالك.'}</p>
   <p style="margin-top:18px">ملي تسالي المستوى 1، هادي الشهادة ديالك:</p><canvas aria-label="مثال ديال الشهادة"></canvas><button class="go" id="next">${after!=null?`كمل للدرس ${N(after)}`:'كمل للدروس'}</button>`);
   draw($('canvas'),{level:1,name:me.name,code:'AE - نموذج',date:'- / - / -'});$('#next').onclick=()=>close(true)}
@@ -165,25 +167,40 @@ function welcome(isNew){const n=Object.keys(clean(local())).length;
 /* ---- الشهادة ---- */
 const draw=(c,o)=>CERT.draw(c,o),day=d=>d.slice(0,10).split('-').reverse().join(' / ');
 const link=code=>/^http/.test(location.protocol)?location.origin+location.pathname+'#cert-'+code:'';
+const save=(c,code)=>c.toBlob(async b=>{const f=new File([b],`AmzEdge-${code}.png`,{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch{}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)},'image/png');
 /* اللي سكانا الـ QR كيشوف واش الشهادة ديال بصح */
 async function verify(code){paint(`<h1>كنقلبو على الشهادة...</h1><p class="soft">${N(esc(code))}</p>`);let x;try{x=(await http('POST','/rest/v1/rpc/check_certificate',{p_code:code}))?.[0]}catch(e){return paint(`<h1>ما قدرناش نتأكدو دابا</h1><p class="err">${say(e)}</p>`)}
   if(!x)return paint(`<h1>هاد الشهادة ما كايناش</h1><p class="soft">الرقم ${N(esc(code))} ماشي عندنا. إلا وراها ليك شي واحد، ما تيقش فيها.</p>`);
-  paint(`<h1>شهادة صحيحة <span class="ok">✓</span></h1><div class="row"><span>السمية</span><b>${esc(x.name)}</b></div><div class="row"><span>المستوى</span><b>${N(x.level)} · ${CERT.LV[x.level-1][3]}</b></div><div class="row"><span>التاريخ</span><b>${N(day(x.issued_on))}</b></div><div class="row"><span>الرقم</span><b>${N(esc(code))}</b></div><p class="small">عطاتها أكاديمية AmzEdge. شهادة ديال القراية، ماشي دبلوم مهني.</p>`)}
+  paint(`<h1>شهادة صحيحة <span class="ok">✓</span></h1><canvas aria-label="الشهادة"></canvas><div class="row"><span>السمية</span><b>${esc(x.name)}</b></div><div class="row"><span>المستوى</span><b>${N(x.level)} · ${CERT.LV[x.level-1][3]}</b></div><div class="row"><span>التاريخ</span><b>${N(day(x.issued_on))}</b></div><div class="row"><span>الرقم</span><b>${N(esc(code))}</b></div><button id="dl" style="margin-top:18px">حمل الشهادة</button><p class="small">عطاتها أكاديمية AmzEdge. شهادة ديال القراية، ماشي دبلوم مهني.</p>`);
+  const c=$('canvas');$('#dl').onclick=()=>save(c,code);await draw(c,{level:x.level,name:x.name,code,date:day(x.issued_on),url:link(code)})}
 const scan=()=>{const c=(location.hash.match(/^#cert-(AE-[0-9A-F]{10})$/i)||[])[1];if(c)verify(c.toUpperCase());return!!c};
 async function cert(level){let x;try{x=(await get(`certificates?select=code,name,level,issued_at&level=eq.${+level}`))?.[0]}catch(e){return account(say(e))}if(!x)return account();
-  paint(`<h1>مبروك! ساليتي المستوى ${N(x.level)}</h1><p class="soft">الشهادة ديالك واجدة. الرقم ديالها ${N(x.code)}.</p><canvas aria-label="الشهادة ديالك"></canvas><button class="go" id="dl">حمل الشهادة</button><p class="err" aria-live="polite"></p><button id="next">كمل للدروس</button>`);
-  const c=$('canvas');await draw(c,{level:x.level,name:x.name,code:x.code,date:day(x.issued_at),url:link(x.code)});$('#next')&&($('#next').onclick=()=>close());
-  if($('#dl'))$('#dl').onclick=()=>c.toBlob(async b=>{const f=new File([b],`AmzEdge-${x.code}.png`,{type:'image/png'});
-    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch{}return}
-    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)},'image/png')}
+  paint(`<h1>مبروك! ساليتي المستوى ${N(x.level)}</h1><p class="soft">الشهادة ديالك واجدة. الرقم ديالها ${N(x.code)}.</p><canvas aria-label="الشهادة ديالك"></canvas><button class="go" id="dl">حمل الشهادة</button><div id="tg" data-k="cert"></div><p class="err" aria-live="polite"></p><button id="next">كمل للدروس</button>`);
+  const c=$('canvas');$('#next').onclick=()=>close();$('#dl').onclick=()=>save(c,x.code);await draw(c,{level:x.level,name:x.name,code:x.code,date:day(x.issued_at),url:link(x.code)});await photo(c,x).catch(()=>{});tg()}
+
+/* ---- Telegram: البوت كيصيفط الشهادة. الصورة كتطلع مرة وحدة وكتمسح من بعد ما توصل ---- */
+const BOT='AmzEdgeG3bot',up={};
+async function photo(c,x){if(up[x.code])return;const k=document.createElement('canvas'),g=k.getContext('2d');k.width=1600;k.height=Math.round(1600*c.height/c.width);g.imageSmoothingQuality='high';g.drawImage(c,0,0,k.width,k.height);
+  let d='';for(const q of[.88,.75,.6]){d=k.toDataURL('image/jpeg',q).split(',')[1]||'';if(d.length<800000)break}await rpc('save_certificate_image',{p_level:x.level,p_image:d});up[x.code]=1}
+async function tg(){const b=$('#tg');if(!b)return;const mine=b.dataset.k==='cert';
+  try{const id=(await get('profiles?select=tg_id'))?.[0]?.tg_id;
+    if(id){if(b!==$('#tg'))return;if(b.dataset.s!=='on'){b.dataset.s='on';b.innerHTML=mine?'<p class="small"><span class="ok">✓</span> Telegram مربوط. الشهادة غادي توصلك تما فدقيقة.</p>':'<div class="row"><span>Telegram <span class="ok">✓ مربوط</span></span><button id="toff">حيد الربط</button></div>';
+      if($('#toff'))$('#toff').onclick=async e=>{e.target.disabled=true;try{await rpc('telegram_off')}catch(x){e.target.disabled=false;return err(say(x))}tg()}}return}
+    const t=await rpc('telegram_link');if(b!==$('#tg')||!/^[0-9a-f]{32}$/.test(t))return;b.dataset.s='off';
+    b.innerHTML=`<a class="go two" target="_blank" rel="noopener" href="https://t.me/${BOT}?start=ac_${t}">${mine?'صيفطها ليا فـ Telegram':'ربط Telegram'}</a><p class="small">${mine?'غادي يتحل البوت ديالنا. ورك على Start وتوصلك.':'باش توصلك الشهادات فـ Telegram. غادي يتحل البوت ديالنا، ورك على Start.'}</p>`
+  }catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&open_()&&me&&$('#tg')?.dataset.s==='off')tg()});
 
 /* ---- حسابي ---- */
 async function account(msg=''){if(!me)return form();if(!me.name)return enter().catch(e=>{form(say(e))});const L=Object.keys(me.certs||{});
-  paint(`<h1>${esc(me.name||'الحساب ديالك')}</h1><p class="soft">${N(esc(me.email))}</p><div class="row" style="margin-top:18px"><span>الدروس اللي ساليتي</span><b>${N(Object.keys(clean(local())).length)}</b></div>
+  paint(`<h1>${esc(me.name||'الحساب ديالك')}</h1><p class="soft">${N(esc(me.email))}</p><div class="row" style="margin-top:18px"><span>الدروس اللي ساليتي</span><b>${N(mine())}</b></div>
   ${L.map(l=>`<div class="row"><span>شهادة المستوى ${N(l)}</span><button data-c="${l}">شوفها</button></div>`).join('')}
+  <div id="tg" data-k="acct"></div>
   <label class="c"><input type="checkbox" id="nw" ${me.news?'checked':''}><span>توصلني الدروس الجداد والعروض فالإيميل.</span></label><p class="err" aria-live="polite">${msg}</p>
   <button id="out">خرج من الحساب</button><button class="txt" id="tm" style="margin-top:10px">شروط الاستعمال</button><button class="txt red" id="del">مسح الحساب ديالي</button>`);
-  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>cert(b.dataset.c));$('#tm').onclick=()=>terms(account);
+  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>cert(b.dataset.c));$('#tm').onclick=()=>terms(account);tg();
   $('#nw').onchange=async e=>{const v=e.target.checked;try{await rpc('save_profile',{p_name:me.name,p_news:v,p_age_ok:true});me.news=v;keepMe();err('')}catch(x){if($('#nw'))$('#nw').checked=!v;err(say(x))}};
   $('#out').onclick=async()=>{const a=me.a;me=null;keepMe();chip();http('POST','/auth/v1/logout?scope=local',{},a).catch(()=>{});close()};
   let sure=false;$('#del').onclick=async e=>{const b=e.target;if(!sure){sure=true;b.textContent='متأكد؟ كيتمسح كلشي وما كيرجعش. ورك مرة أخرى';setTimeout(()=>{if(b.isConnected){sure=false;b.textContent='مسح الحساب ديالي'}},6000);return}
@@ -191,8 +208,8 @@ async function account(msg=''){if(!me)return form();if(!me.name)return enter().c
 function terms(back){paint(`<h1>شروط الاستعمال</h1>
   <h2>شنو هادشي</h2><p>دروس فابور باش تفهم التداول. ماشي نصيحة مالية، وما كنضمنو حتى ربح. التداول فيه خسارة، وتقدر تخسر فلوسك كاملة. أي صفقة ديرها، القرار ديالك نتا.</p>
   <h2>شكون يقدر يتسجل</h2><p>اللي عندو 18 عام ولا كثر.</p>
-  <h2>شنو كنخبيو</h2><p>السمية، الإيميل، الدروس اللي ساليتي، والشهادات. هادشي كيتخزن عند Supabase فإيرلندا (أوروبا). ما كنبيعو المعلومات ديالك لحتى واحد.</p>
-  <h2>علاش كنستعملو الإيميل</h2><p>باش تدخل للحساب، وباش توصلك الشهادة. الدروس الجداد والعروض كيوصلوك غير إلا وافقتي عليهم، وتقدر تحبسهم من "حسابي".</p>
+  <h2>شنو كنخبيو</h2><p>السمية، الإيميل، الدروس اللي ساليتي، والشهادات. وإلا ربطتي Telegram، كنخبيو حتى الرقم ديال الحساب ديالك فيه (ID). هادشي كيتخزن عند Supabase فإيرلندا (أوروبا). ما كنبيعو المعلومات ديالك لحتى واحد.</p>
+  <h2>علاش كنستعملو الإيميل</h2><p>باش تدخل للحساب، وباش نقدرو نصيفطو ليك الشهادة. الدروس الجداد والعروض كيوصلوك غير إلا وافقتي عليهم، وتقدر تحبسهم من "حسابي".</p>
   <h2>الشهادة</h2><p>كتقول بلي ساليتي الدروس ديال المستوى. ماشي دبلوم مهني وماشي ترخيص.</p>
   <h2>إلا بغيتي تمسح كلشي</h2><p>دخل لـ "حسابي" وورك على "مسح الحساب ديالي". للأسئلة: ${N('@AmzEdgeSupport')} فـ Telegram.</p><button class="go" id="bk" style="margin-top:26px">رجع</button>`);$('#bk').onclick=()=>back()}
 
