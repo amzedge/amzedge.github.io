@@ -114,7 +114,7 @@ canvas{display:block;width:100%;height:auto;margin:20px 0;border-radius:6px}.ok{
 const m=root.querySelector('#m'),$=s=>m.querySelector(s),open_=()=>!host.hidden;let was;
 function paint(html){clearInterval(timer);if(!host.isConnected)document.body.append(host);if(host.hidden){was=[document.activeElement,document.documentElement.style.overflow];host.hidden=false;document.documentElement.style.overflow='hidden'}
   m.innerHTML=`<button class="x" id="x">→ رجع للدروس</button>`+html;$('#x').onclick=()=>close();root.querySelector('#w').scrollTop=0;const h=$('h1');h.tabIndex=-1;h.focus({preventScroll:true})}
-function close(go){clearInterval(timer);host.hidden=true;document.documentElement.style.overflow=was?.[1]||'';was?.[0]?.focus?.({preventScroll:true});if(go&&after!=null)location.hash='lesson-'+after;after=null;chip()}
+function close(go){clearInterval(timer);host.hidden=true;document.documentElement.style.overflow=was?.[1]||'';was?.[0]?.focus?.({preventScroll:true});if(go&&after!=null)location.hash=after>190?'str-'+(after-190):'lesson-'+after;after=null;chip()}
 host.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const bar=n=>`<div class="bar" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
 const err=t=>{const e=$('.err');if(e)e.textContent=t};
@@ -161,7 +161,7 @@ function profile(msg=''){paint(bar(3)+`<h1>باقي غير السمية</h1><p c
   $('#terms').onclick=()=>{keep();terms(profile)};$('#sv').onclick=async()=>{keep();const b=nameBad();if(b)return err(b);$('#sv').disabled=true;try{await enter()}catch(e){if($('#sv')){$('#sv').disabled=false;err(say(e))}}}}
 function welcome(isNew){const n=mine();
   paint(bar(3)+`<h1>${isNew?'الحساب ديالك واجد':'مرحبا '+esc(me.name)} <span class="ok">✓</span></h1><p class="soft">${n?`${N(n)} ${n===1?'درس محفوظ':n===2?'جوج دروس محفوظين':n<11?'دروس محفوظين':'درس محفوظين'} فالحساب ديالك. تقدر تكمل من أي تليفون.`:'من دابا، فين وصلتي كيتحفظ فالحساب ديالك.'}</p>
-  <p style="margin-top:18px">ملي تسالي المستوى 1، هادي الشهادة ديالك:</p><canvas aria-label="مثال ديال الشهادة"></canvas><button class="go" id="next">${after!=null?`كمل للدرس ${N(after)}`:'كمل للدروس'}</button>`);
+  <p style="margin-top:18px">ملي تسالي المستوى 1، هادي الشهادة ديالك:</p><canvas aria-label="مثال ديال الشهادة"></canvas><button class="go" id="next">${after!=null?(after>190?'كمل للاستراتيجية':`كمل للدرس ${N(after)}`):'كمل للدروس'}</button>`);
   draw($('canvas'),{level:1,name:me.name,code:'AE - نموذج',date:'- / - / -'});$('#next').onclick=()=>close(true)}
 
 /* ---- الشهادة ---- */
