@@ -199,10 +199,10 @@ function terms(back){paint(`<h1>شروط الاستعمال</h1>
 /* ---- الزر الفوق والربط مع الصفحة ---- */
 function chip(){let b=document.querySelector('#acct');if(!b){const h=document.querySelector('#home');if(!h)return;b=document.createElement('div');b.id='acct';h.prepend(b)}b.style.marginBottom='14px';
   b.innerHTML='<button type="button" style="min-height:44px;padding:4px 16px;border-radius:12px;font:700 16px/1.4 Cairo,Tahoma,sans-serif;color:#f2f5ff;background:#131d35;border:1px solid #2b3859;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></button>';
-  const t=b.firstChild;t.textContent=me?(me.name||'حسابي'):'دخل لحسابك';t.setAttribute('aria-label',me?'حسابي':'دخل لحسابك');t.onclick=()=>{after=null;if(me)account();else{S.mode='in';form()}}}
+  const z=document.querySelector('#reset');if(z)z.hidden=ready();const t=b.firstChild;t.textContent=me?(me.name||'حسابي'):'دخل لحسابك';t.setAttribute('aria-label',me?'حسابي':'دخل لحسابك');t.onclick=()=>{after=null;if(me)account();else{S.mode='in';form()}}}
 window.ACADEMY={
   needAccount(id){id=+id||FREE+1;if(ready()||id<=FREE)return false;after=id;if(me)account();else{S.mode='new';form()}return true},
-  progress(d){last={...last,...clean(d||{})};if(me)push()},
+  progress(d){last=me?{...last,...clean(d||{})}:clean(d||{});if(me)push()},
   open(){me?account():form()}};
 let seen='';const watch=()=>setTimeout(()=>{const s=JSON.stringify(clean(local()));if(s!==seen){seen=s;if(ready())push()}},300);
 const start=()=>{chip();seen=JSON.stringify(clean(local()));addEventListener('click',watch);scan();addEventListener('hashchange',scan);if(me)sync().catch(()=>{});addEventListener('storage',e=>{if(e.key===MY_KEY){try{me=JSON.parse(e.newValue)}catch{me=null}chip()}})};
