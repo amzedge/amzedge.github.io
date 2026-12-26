@@ -78,7 +78,7 @@ async function token(){
   fresh??=http('POST','/auth/v1/token?grant_type=refresh_token',{refresh_token:me.r}).then(j=>take(j),e=>{if(e.status>=400&&e.status<500&&e.status!==429){me=null;keepMe();chip();throw{out:true}}throw e}).finally(()=>fresh=null);
   await fresh;return me.a}
 const rpc=async(f,b={})=>http('POST','/rest/v1/rpc/'+f,b,await token()),get=async q=>http('GET','/rest/v1/'+q,undefined,await token());
-const say=e=>e?.net?'ما كاينش الكونيكسيون. شوف الأنترنيت وعاود.':e?.status===429?'طلبتي الكود بزاف ديال المرات. تسنى شوية وعاود.':e?.out?'خاصك تدخل للحساب من جديد.':'وقع شي مشكل عندنا. عاود من بعد دقيقة.';
+const say=e=>e?.net?'ما كاينش الكونيكسيون. شوف الأنترنيت وعاود.':e?.status===429?'كاين الزحام على الأكواد دابا. تسنى دقيقة وعاود، وإلا بقات هكا رجع من بعد شوية: فين وصلتي كيبقى محفوظ.':e?.out?'خاصك تدخل للحساب من جديد.':'وقع شي مشكل عندنا. عاود من بعد دقيقة.';
 
 /* ---- فين وصل ---- */
 const local=()=>{let d={};try{d=JSON.parse(localStorage.getItem(PAGE_KEY))?.done||{}}catch{}return{...d,...last}};
@@ -220,7 +220,7 @@ function chip(){let b=document.querySelector('#acct');if(!b){const h=document.qu
 window.ACADEMY={
   needAccount(id){id=+id||FREE+1;if(ready()||id<=FREE)return false;after=id;if(me)account();else{S.mode='new';form()}return true},
   progress(d){last=me?{...last,...clean(d||{})}:clean(d||{});if(me)push()},
-  open(){me?account():form()}};
+  signed:ready,open(){if(me)account();else{S.mode='new';form()}}};
 let seen='';const watch=()=>setTimeout(()=>{const s=JSON.stringify(clean(local()));if(s!==seen){seen=s;if(ready())push()}},300);
 const start=()=>{chip();seen=JSON.stringify(clean(local()));addEventListener('click',watch);scan();addEventListener('hashchange',scan);if(me)sync().catch(()=>{});addEventListener('storage',e=>{if(e.key===MY_KEY){try{me=JSON.parse(e.newValue)}catch{me=null}chip()}})};
 document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start();

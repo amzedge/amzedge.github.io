@@ -24,7 +24,7 @@
 @font-face{font-family:Cairo;font-weight:900;font-display:swap;src:url(fonts/cairo-latin-900.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2012-206F,U+20AC,U+2122}
 </style>
 <script>window.ACADEMY_FONTS=1</script>
-<script src="account.js?v=71fdfd75"></script>
+<script src="account.js?v=18e76aa6"></script>
 
 <style>
 /* one dark palette on purpose, in both themes */
@@ -54,16 +54,17 @@ footer{padding-block:28px 36px;color:var(--soft);font-size:14px}
 #path i::before{content:"";position:absolute;left:50%;width:2px;margin-left:-1px;top:var(--h);bottom:var(--l);background:var(--c)}
 #path i::after{content:"";position:absolute;left:16%;right:16%;top:var(--t);bottom:var(--b);background:var(--f);border:2px solid var(--c);border-radius:3px}
 #path b{position:absolute;inset-inline:0;bottom:0;text-align:center;font-size:14px;color:var(--soft)}
-#start{width:100%;min-height:56px;font-size:19px}
-#home .list li{border-top:1px solid var(--line)}
-#home .list button{all:unset;box-sizing:border-box;width:100%;display:flex;gap:14px;align-items:center;min-height:58px;padding:8px 0;cursor:pointer}
-#home .list button:focus-visible{outline:3px solid #fff}#home .list button[disabled]{cursor:default;color:var(--soft)}
-.two1{font-size:22px;margin-top:30px}#home .list{list-style:none;margin:10px 0 8px;padding:0}#home .list .k{width:26px;text-align:center;font-weight:900}#home .list .t{flex:1;font-weight:700}#home .list .s{font-size:14px;color:var(--soft)}#home .list .open .s{color:var(--win);font-weight:700}
+#start{width:100%;min-height:56px;font-size:19px}#lvl{width:100%;min-height:52px;margin-top:10px}
+:is(#home,#lesson) .list li{border-top:1px solid var(--line)}
+:is(#home,#lesson) .list button{all:unset;box-sizing:border-box;width:100%;display:flex;gap:14px;align-items:center;min-height:58px;padding:8px 0;cursor:pointer}
+:is(#home,#lesson) .list button:focus-visible{outline:3px solid #fff}:is(#home,#lesson) .list button[disabled]{cursor:default;color:var(--soft)}
+.two1{font-size:22px;margin-top:30px}#home .list{list-style:none;margin:10px 0 8px;padding:0}:is(#home,#lesson) .list .k{width:26px;text-align:center;font-weight:900}:is(#home,#lesson) .list .t{flex:1;font-weight:700}:is(#home,#lesson) .list .s{font-size:14px;color:var(--soft)}:is(#home,#lesson) .list .open .s{color:var(--win);font-weight:700}
 </style>
 <h1>أكاديمية AmzEdge</h1>
 <p class="sub">تعلم كيفاش تحمي فلوسك قبل ما تداول.</p>
 <div id="path" aria-hidden="true"></div>
 <button class="go" id="start">بدا</button>
+<button id="lvl"></button>
 <h2 class="two1">الدروس</h2><ol id="list" class="list"></ol>
 <h2 class="two1">التمارين</h2><p class="sub">10 تمارين على كل درس. جاوب، وشوف علاش.</p><ol id="exl" class="list"></ol>
 <button class="quiet" id="reset">عاود من الأول</button>
@@ -119,7 +120,10 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 #lesson h1.exq{font-size:21px;line-height:1.65;font-weight:700;outline:0}.exa{display:grid;gap:10px;margin-top:16px}.exa button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start;min-height:54px}.exa.short{grid-auto-flow:column;grid-auto-columns:1fr}.exa.short button{justify-content:center;text-align:center;font-size:18px;padding-inline:6px;gap:6px}
 .exa.pics{grid-template-columns:repeat(3,1fr)}.exa.pics button{flex-direction:column;padding:8px 4px;gap:2px}.pics svg{width:100%;height:auto}.exa button[disabled]{cursor:default;color:var(--soft)}.exa .ok,.exn .ok{border:2px solid var(--win);color:var(--ink)}.exa .no,.exn .no{border:2px solid var(--lose);color:var(--ink)}.exa .v:empty{display:none}
 .exn{margin-top:16px}.exn label{font-weight:700}.exn>div{display:flex;align-items:center;gap:10px;margin-top:6px}.exn input{flex:1;height:56px;font:900 24px Cairo,Tahoma,sans-serif;color:var(--ink);background:var(--up);border:1px solid #46557f;border-radius:12px;padding:0 14px;text-align:left}.exn input:focus-visible{outline:3px solid #fff;outline-offset:2px}.exn button{min-height:56px;min-width:92px}.exn [disabled]{opacity:1}
-.why{margin-top:16px;scroll-margin:12px}.why .go{width:100%;min-height:54px;margin-top:16px}.ansr{font-size:19px;margin-bottom:6px}.exr{display:grid;gap:10px;margin-top:20px}.q .fig{margin-top:12px}
+.why{margin-top:16px;scroll-margin:12px}.why .go{width:100%;min-height:54px;margin-top:16px}.exa.pics.p4{grid-template-columns:repeat(4,1fr)}.tl{margin:14px 0 0;padding-inline-start:1.2em}.tl li{margin-block:8px}
+.lad{direction:ltr;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end;margin:20px 0 18px}.lad i{height:var(--h);border-radius:6px 6px 0 0;border:2px solid #4a5a85;display:flex;align-items:flex-end;justify-content:center;font-style:normal;color:var(--soft)}.lad .w{background:var(--win);border-color:var(--win);color:#06101f}.lad .now{border-color:var(--ink);background:var(--ink);color:#0a1122}
+.tr{list-style:none;margin:12px 0 0;padding:0}
+.ansr{font-size:19px;margin-bottom:6px}.exr{display:grid;gap:10px;margin-top:20px}.q .fig{margin-top:12px}
 .sum{background:var(--win);color:#06101f;margin-inline:-18px;padding:20px 18px}.sum p{font-size:21px;font-weight:900;line-height:1.6}
 .q{margin-top:22px}.q h3{font-size:18px;line-height:1.7}
 .q button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:start;margin-top:10px}
@@ -570,17 +574,18 @@ const EX={
 
 // ---- فين وصل (كيبقى غير فهاد التليفون)
 const KEY='amzedge-academy-v1';let S={done:{},toy:{},ex:{}};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={done:o.done||{},toy:o.toy||{},ex:o.ex||{}}}catch{}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={done:o.done||{},toy:o.toy||{},ex:o.ex||{},test:o.test||null,place:o.place||null}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const isOpen=l=>{const p=LESSONS[l.id-2];return !!l.ready&&(S.done[l.id]!=null||!p||!p.ready||S.done[p.id]!=null)};
+const isOpen=l=>{const p=LESSONS[l.id-2];return !!l.ready&&(S.done[l.id]!=null||!p||!p.ready||S.done[p.id]!=null||l.id<=openTo())};
 
 function home(){
-  const next=LESSONS.find(l=>isOpen(l)&&S.done[l.id]==null)||LESSONS.find(isOpen);
+  const undone=l=>isOpen(l)&&S.done[l.id]==null,next=LESSONS.find(l=>undone(l)&&S.place?.no.includes(l.id))||LESSONS.find(l=>undone(l)&&!S.place?.ok.includes(l.id))||LESSONS.find(undone)||LESSONS.find(isOpen);
+  $('#lvl').innerHTML=S.test?'كمل اختبار المستوى':S.place?(S.place.lv>5?'دزتي المستويات كاملين':`المستوى ديالك: ${N(S.place.lv)} · ${LVN[S.place.lv-1]}`):'كتعرف التداول؟ حدد المستوى ديالك';$('#lvl').onclick=()=>{location.hash='test'};
   const shape=[[62,14],[52,16],[56,11],[42,18],[45,13],[33,17],[24,18],[28,12],[15,17],[6,18]];
   $('#path').innerHTML=LESSONS.map((l,i)=>{const[t,h]=shape[i],d=S.done[l.id]!=null,o=isOpen(l),c=d||o?'var(--win)':'#4a5a85';
     return `<i style="--t:${t}%;--b:${100-t-h}%;--h:${t-5}%;--l:${94-t-h}%;--c:${c};--f:${d?'var(--win)':'var(--bg)'}"><b>${l.id}</b></i>`}).join('');
   $('#list').innerHTML=LESSONS.map(l=>{const d=S.done[l.id],o=isOpen(l);
-    return `<li><button data-id="${l.id}" class="${o?'open':''}" ${o?'':'disabled'}><span class="k">${l.id}</span><span class="t">${l.title}</span><span class="s">${d!=null?`✓ سالا · ${N(d+'/3')}`:o?'محلول':l.ready?'مسدود':'قريب'}</span></button></li>`}).join('');
+    return `<li><button data-id="${l.id}" class="${o?'open':''}" ${o?'':'disabled'}><span class="k">${l.id}</span><span class="t">${l.title}</span><span class="s">${d!=null?`✓ سالا · ${N(d+'/3')}`:o?(S.place?.ok.includes(l.id)?'فايتو':'محلول'):l.ready?'مسدود':'قريب'}</span></button></li>`}).join('');
   $('#exl').innerHTML=LESSONS.map(l=>{const o=isOpen(l),k=S.ex[l.id]?exN(l.id):0,d=S.done[100+l.id];
     return `<li><button data-id="${l.id}" class="${o?'open':''}" ${o?'':'disabled'}><span class="k">${l.id}</span><span class="t">${l.title}</span><span class="s">${k?`${k===10||d?'✓ ':''}${N(k+' / 10')}`:d?'✓ سالات':o?'بدا':'مسدود'}</span></button></li>`}).join('');
   $('#start').textContent=LESSONS.every(l=>S.done[l.id]!=null)?'عاود الدروس':LESSONS.some(l=>S.done[l.id]!=null)?'كمل':'بدا';$('#start').onclick=()=>open_(next.id);
@@ -590,7 +595,8 @@ const open_=id=>{id=+id;if(window.ACADEMY?.needAccount(id))return;location.hash=
 const told=()=>window.ACADEMY?.progress({...S.done});
 window.ACADEMY_LOAD=done=>{                                  // كتزيد وما كتمسح والو: كتبقى أحسن نتيجة
   for(const l of LESSONS){const v=Number(done?.[l.id]);if(v===2||v===3)S.done[l.id]=Math.max(v,S.done[l.id]||0);const x=Number(done?.[100+l.id]);if(x===2||x===3)S.done[100+l.id]=Math.max(x,S.done[100+l.id]||0)}
-  save();home();if($('#lesson').hidden&&location.hash)route()};
+  for(let k=151;k<=182;k++)if(Number(done?.[k])===3)S.done[k]=3;
+  save();home();if(($('#lesson').hidden&&location.hash)||(location.hash==='#test'&&!S.test))route()};
 $('#exl').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled&&!window.ACADEMY?.needAccount(+b.dataset.id))location.hash='ex-'+b.dataset.id};
 $('#list').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)open_(b.dataset.id)};
 let arm;$('#reset').onclick=e=>{const b=e.currentTarget;
@@ -916,11 +922,73 @@ function exercises(n){
     $('#al').onclick=()=>{S.ex[n]={r:{},i:0};save();route()};$('#bl').onclick=()=>{location.hash='lesson-'+n}}
 }
 
+// ---- اختبار تحديد المستوى: من الساهل للصعيب. l = الدرس اللي كيقيس، lv = المستوى. ما كنبينوش الأجوبة، غير النتيجة
+const LVN=['الأساسيات','قراية الشارت','متقدم','إدارة الفلوس والنفسية','فالواقع'],LV0=[1,11,17,23,29,33];
+const TEST=[
+ {lv:1,l:1,q:'هادي صفقة سديتيها. شحال ربحتي؟',f:()=>card([['XAUUSD','sell 0.03'],['3,622.00 → 3,610.50','؟']]),n:34.5,u:'دولار'},
+ {lv:1,l:2,q:`شمعة H1 بدات من ${N('3,606')}، طلعات حتى لـ ${N('3,620')}، هبطات لـ ${N('3,598')}، وسدات على ${N('3,601')}. شمن وحدة؟`,p:()=>[one([3601,3620,3598,3606]),one([3619,3620,3598,3601]),one([3606,3620,3598,3601]),one([3606,3608,3586,3601])],s:1,ok:2},
+ {lv:1,l:3,q:`عندك Buy ب ${N('0.20')} لوت ذهب. شحال رابح دابا؟`,f:()=>card([['دخلتي على','3,600.30'],['Bid دابا','3,601.00','#ff8a8d'],['Ask دابا','3,601.30',UP]]),n:14,u:'دولار'},
+ {lv:1,l:4,q:'شحال ربحتي هنا؟',f:()=>card([['EURUSD','sell 0.15'],['1.0920 → 1.0878','؟']]),n:63,u:'دولار'},
+ {lv:1,l:5,q:'شحال Free Margin؟',f:()=>card([['Balance','1,200.00'],['Profit','−150.00','#ff8a8d'],['Margin','330.00'],['Free Margin','؟']]),n:720,u:'دولار'},
+ {lv:1,l:6,q:`Sell فـ ${N('3,650')}، والـ SL فـ ${N('3,656')}. بغيتي R:R ديال ${N('1:3')}. فين تحط الـ TP؟`,n:3632,u:''},
+ {lv:1,l:7,q:`الحساب ${N('$2,500')}، والمخاطرة ${N('0.8%')}. الـ SL على 40 بيپ فـ EURUSD. شحال من لوت؟`,n:.05,u:'لوت',e:.0001},
+ {lv:1,l:8,q:`كتربح ${N('40%')} من الصفقات. الربح المتوسط ${N('1.8R')} والخسارة ${N('1R')}. شحال المجموع المتوقع من بعد 50 صفقة؟`,n:6,u:'R',e:.001},
+ {lv:1,l:9,q:`الحساب هبط ب ${N('30%')}. تقريباً شحال خاصو يربح باش يرجع لفين كان؟`,a:['30%','36%','43%','60%'],s:1,ok:2},
+ {lv:1,l:10,q:'هادي نتيجة شهر من الجورنال. شنو أول حاجة تبدل؟',f:()=>tbl(['','الصفقات','المجموع'],[['بالخطة','22',N('+9R')],['بلا خطة','14',N('−12R')]]),a:['نبدل الطريقة كاملة','نحبس الصفقات اللي بلا خطة','نبعد الـ SL فكل صفقة','ننقص الهدف باش نربح كثر ديال المرات'],ok:1},
+ {lv:2,l:11,q:'الترند كان طالع. فين بان أول دليل واضح بلي تكسر؟',f:()=>ch({c:mk(3600,[3604,3609,3606,3603,3608,3614,3618,3614,3610,3615,3621,3625,3620,3615,3611.5,3606,3603],.7),p:[{i:8,y:3609,t:'A',d:24},{i:11,y:3625.8,t:'B',d:-22},{i:13,y:3621,t:'C',d:-20},{i:15,y:3604.8,t:'D',d:24}],lo:3597,hi:3630},230),a:AB,s:1,ok:3},
+ {lv:2,l:14,q:'شنو كتقول الشمعة الأخيرة؟',f:()=>ch({c:mk(3606,[3609,3613,3611,3615,3618,3616,3617.5,3616.5],.7,{4:[3619.6,3614.4],7:[3626,3615.8]}),l:[{y:3620,t:'المقاومة',k:GO}],lo:3603,hi:3628},200),a:['كسر حقيقي، والطلوع غادي يكمل','كسر كاذب: فات الخط وسد تحت منو','الترند ولى هابط أكيد','Gap فالثمن'],ok:1},
+ {lv:2,l:15,q:'نفس السوق فنفس الوقت. شنو هي القراية؟',f:()=>two({c:mk(3690,[3680,3684,3668,3655,3661,3645,3630,3636],3)},'H4',{c:mk(3628,[3629,3628.4,3630.5,3632,3631.3,3633.5,3634.6,3636],.6)},'M15'),a:['الترند تبدل فـ H4، خاصنا Buy','M15 أدق، كنتبعوه هو','M15 طالع، ولكن هادي غير رجعة وسط هبوط ديال H4','ما كاينش علاقة بين الفريمات'],ok:2},
+ {lv:2,l:13,q:'شنو سميت هاد الجوج شمعات؟',f:()=>big([[[3612,3613.5,3605,3606],''],[[3605,3615.5,3604,3614.6],'']],'',160),a:['Bullish Engulfing','Pin Bar','Inside Bar','Doji'],ok:0},
+ {lv:3,l:19,q:'شحال الكبر ديال الـ Fair Value Gap هنا؟',f:()=>big([[[3600,3605,3598,3604],'High 3,605'],[[3604,3616,3603,3615],'High 3,616'],[[3615,3621,3611,3619],'Low 3,611']],'',190),n:6,u:'دولار'},
+ {lv:3,l:20,q:'شنو وقع فـ A؟',f:()=>ch({c:mk(3604,[3610,3616,3619,3614,3611,3616,3619,3615,3617.5,3612,3605,3599],.6,{2:[3620,3615.4],6:[3620.1,3615.6],8:[3625,3614.4]}),l:[{y:3620.2,t:'',k:SO}],p:[{i:8,y:3625,t:'A',d:-20}],lo:3597,hi:3630},220),a:['كسر حقيقي ديال القمم','الثمن خدا السيولة اللي فوق القمم، ورجع','الثمن عمر Fair Value Gap','السوق ما كان فيه حتى واحد'],ok:1},
+ {lv:3,l:18,q:'شمن شمعة هي الـ Order Block (Bullish)؟',f:()=>ch({c:[[3612,3613,3607,3608],[3608,3609,3603,3604],[3604,3609.6,3603.4,3609],[3609,3610.4,3605.6,3606.4],[3606.4,3607,3602,3603],[3603,3617,3602.6,3616],[3616,3620,3615,3619],[3619,3620.5,3616.4,3617.4]],l:[{y:3613,t:'القمة القديمة',k:SO}],p:[{i:1,y:3603,t:'A',d:22},{i:4,y:3602,t:'B',d:22},{i:5,y:3617,t:'C',d:-20},{i:7,y:3620.5,t:'D',d:-20}],lo:3598,hi:3624},230),a:AB,s:1,ok:1},
+ {lv:3,l:21,q:`الذهب طلع من ${N('3,600')} لـ ${N('3,650')}. فين كيجي المستوى ${N('61.8%')} ديال الرجعة (Fibonacci)؟`,a:['3,619.10','3,630.90','3,625.00','3,638.20'],ok:0},
+ {lv:4,l:24,q:`عندك 3 صفقات محلولين، كل وحدة ب ${N('1%')}: Buy EURUSD، Buy GBPUSD، وSell USDCHF. شحال كتخاطر بصح؟`,a:['1%، حيت كل وحدة بوحدها','تقريباً 3% على فكرة وحدة: الدولار غادي يهبط','صفر، حيت كيتساواو','2%، حيت Sell كتنقص من Buy'],ok:1},
+ {lv:4,l:25,q:`مثال: ${N('$1,000')} كتزيد ${N('4%')} كل شهر، والأرباح باقين فالحساب. تقريباً شحال كتولي من بعد 12 شهر؟`,a:['$1,040','$1,480','$1,601','$2,000'],s:1,ok:2},
+ {lv:4,l:23,q:`الحد ديال النهار هو ${N('3%')}. خسرتي اليوم ${N('1.5%')}، وباقين عندك جوج صفقات محلولين، كل وحدة ب ${N('1%')}. بانت ليك صفقة جديدة ب ${N('1%')}. شنو تدير؟`,a:['ندخل، باقي ليا 1.5%','ندخل غير بالنص','ما ندخلش: اللي محلولين بوحدهم يقدرو يفوتو ليا الحد','ندخل إلا كان الـ R:R مزيان'],ok:2},
+ {lv:4,l:26,q:'نسبة الربح 45%. قارن الخطة مع اللي وقع بصح. شنو المشكل؟',f:()=>tbl(['المتوسط','الخطة','اللي وقع'],[['ملي كيربح',N('2R'),N('0.8R')],['ملي كيخسر',N('1R'),N('1.3R')]]),a:['نسبة الربح صغيرة بزاف','الدخول ماشي مزيان','كيسد الرابحة بكري وكيبعد الـ SL فالخاسرة','السبريد كبير'],ok:2},
+ {lv:5,l:29,q:`الثمن دابا ${N('3,600')}. بغيتي Sell يتحل بوحدو غير إلا هبط الثمن وكسر ${N('3,590')}. شمن أمر تدير؟`,a:['Sell Limit','Sell Stop','Buy Stop','Buy Limit'],ok:1},
+ {lv:5,l:30,q:`Buy ب ${N('0.10')} لوت ذهب، والـ SL على 5 دولار. خرج خبر كبير، والـ SL تنفذ 3 دولار أبعد من بلاصتو. شحال خسرتي؟`,n:80,u:'دولار'},
+ {lv:5,l:31,q:`حساب ديال شركة تمويل: ${N('$50,000')}. حد النهار ${N('5%')} والحد الكامل ${N('10%')}، بجوج محسوبين من ${N('$50,000')}. اليوم بديتي ب ${N('$48,000')}، وكل صفقة كتخسر ${N('$500')}. من بعد شحال من خسارة متتابعة اليوم كتوصل لأول حد؟`,n:5,u:'صفقات'},
+ {lv:5,l:32,q:'4 عروض شفتيهم فالأنترنيت. شكون فيهم أقل شبهة؟',a:['10% مضمونة كل شهر، وتقدر تسحب فأي وقت','الأرباح ديالك واجدين، خلص غير الضريبة باش نطلقوهم','عطيني المودباس ديال MT5 ونخدم ليك بالنص','هادي نتائج 14 شهر: 4 خاسرين، وأكبر هبطة 18%'],ok:3}];
+const openTo=()=>Math.max(0,...Object.keys(S.done).map(Number).filter(k=>k>150&&k<=182).map(k=>k-150));
+// المستوى 1: كيحبس فالغلط الثالث. من 2 حتى لـ 5: كيحبس فالغلط الثاني (3 من 4 كيدوزو)
+function placed(R){const by=v=>TEST.map((t,i)=>[t,R[i]]).filter(([t,r])=>t.lv===v&&r!=null),miss=v=>by(v).filter(x=>!x[1]).length;
+  if(miss(1)>=3)return{lv:1,to:by(1).at(-1)[0].l};if(by(1).length<10)return null;
+  for(let v=2;v<=5;v++){if(miss(v)>=2)return{lv:v,to:LV0[v-1]};if(by(v).length<4)return null}
+  return{lv:6,to:32}}
+function placement(){
+  const el=$('#lesson'),top=t=>`<div class="top"><button class="quiet" id="back">→ الدروس</button><span>${t}</span></div>`,bind=()=>{$('#back').onclick=()=>{location.hash=''}},focus=()=>{scrollTo(0,0);$('.exq',el).focus({preventScroll:true})};
+  const steps=k=>`<div class="exb" aria-hidden="true">${LVN.map((_,i)=>`<i class="${i+1<k?'w':i+1===k?'now':''}"></i>`).join('')}</div>`;
+  S.test??=null;if(S.test)ask();else if(S.place)result();else intro();
+  function intro(){el.innerHTML=top('الاختبار')+`<h1 class="exq" tabindex="-1" style="font-size:30px;font-weight:900">حدد المستوى ديالك</h1><p>إلا كنتي كتعرف التداول من قبل، ما خاصكش تبدا من الأول.</p>
+    <ul class="tl"><li>الأسئلة كيبداو ساهلين وكيصعابو، من المستوى 1 حتى لـ 5.</li><li>كيحبس بوحدو ملي كيلقى المستوى ديالك. أقل حاجة 3 أسئلة، وأكثر حاجة ${N(TEST.length)}.</li><li>إلا ما عرفتيش، ورك على «ما نعرفش». ما تجاوبش بالزهر: غادي يطلعك لمستوى صعيب عليك.</li><li>تقدر تستعمل الحاسبة.</li></ul>
+    <button class="go" id="tb" style="width:100%;min-height:56px;margin-top:20px">بدا الاختبار</button><p class="note">الاختبار كيحل ليك الدروس، ولكن ما كيعطيش الشهادة. الشهادة كتاخدها بالأسئلة ديال كل درس.</p>`;bind();focus();$('#tb').onclick=()=>{S.test={r:{}};save();ask()}}
+  function ask(){const R=S.test.r,i=TEST.findIndex((_,k)=>R[k]==null),q=TEST[i];if(i<0||placed(R))return end();
+    const at=TEST.slice(0,i+1).filter(t=>t.lv===q.lv).length,A=q.p?q.p():q.a,ord=A?.map((_,k)=>k);if(A&&!q.s)for(let k=ord.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[ord[k],ord[j]]=[ord[j],ord[k]]}
+    el.innerHTML=top(`المستوى ${N(q.lv)} · سؤال ${N(at)}`)+steps(q.lv)+`<h1 class="exq" tabindex="-1">${q.q}</h1>${q.f?q.f():''}
+    ${A?`<div class="exa ${q.p?'pics p4':A.every(a=>a.length<9)?'short':''}">${ord.map(k=>`<button data-a="${k}">${q.p?A[k]+`<b>${AB[k]}</b>`:`<span>${A[k]}</span>`}</button>`).join('')}</div>`
+      :`<form class="exn" novalidate><label for="ans">الجواب ديالك</label><div><input id="ans" inputmode="decimal" autocomplete="off" dir="ltr">${q.u?`<span>${/^[A-Z%]/.test(q.u)?N(q.u):q.u}</span>`:''}<button class="go" type="submit">الجاي</button></div><p class="say" aria-live="polite" style="min-height:1.7em"></p></form>`}
+    <button class="quiet" id="dk" style="width:100%;margin-top:14px">ما نعرفش</button>`;bind();focus();
+    const put=ok=>{R[i]=ok?1:0;save();ask()};$('#dk').onclick=()=>put(false);
+    if(A)$('.exa',el).onclick=v=>{const b=v.target.closest('button');if(b)put(+b.dataset.a===q.ok)};
+    else $('.exn',el).onsubmit=v=>{v.preventDefault();const x=digits($('#ans').value);if(Number.isNaN(x)){$('#ans').focus();$('.exn .say',el).textContent='كتب رقم.';return}put(Math.abs(x-q.n)<=(q.e??1e-9)+1e-12)}}
+  function end(){const R=S.test.r,P=placed(R),L=TEST.map((t,i)=>[t.l,R[i]]);S.place={...P,ok:L.filter(x=>x[1]===1).map(x=>x[0]),no:L.filter(x=>x[1]===0).map(x=>x[0])};S.test=null;if(!openTo()||P.to>openTo())S.done[150+P.to]=3;save();told();result()}
+  function result(){const P=S.place,k=Math.min(5,P.lv),all=P.lv>5,no1=P.no.filter(l=>l<=10),first=no1.find(l=>S.done[l]==null)||(P.lv===1?LESSONS.find(l=>isOpen(l)&&S.done[l.id]==null)?.id:0),soon=P.lv>1&&!LESSONS.some(l=>l.id===LV0[P.lv-1]&&l.ready),me=window.ACADEMY?.signed?.();
+    el.innerHTML=top('النتيجة')+`<h1 class="exq" tabindex="-1" style="font-size:30px;font-weight:900">${all?'دزتي المستويات كاملين':`المستوى ديالك: ${N(k)}`}</h1><p style="font-weight:700">${all?'من المستوى 1 حتى لـ 5':LVN[k-1]}</p>
+    <div class="lad" aria-hidden="true">${LVN.map((t,i)=>`<i class="${i+1<P.lv?'w':i+1===P.lv?'now':''}" style="--h:${34+i*16}px"><b>${i+1}</b></i>`).join('')}</div>
+    <p>${P.lv===1?(P.ok.length?`${N(P.ok.length)} ديال المواضيع عارفهم من قبل، وحليناهم ليك. ركز غير على هادو:`:'مزيان، هنا فين كيبداو الناس كاملين. الدروس قصار، وغادي تفهم خطوة بخطوة.'):all?'ما محتاجش تبدا من الأول. حلينا ليك كلشي اللي واجد، والمستويات الجاية غادي يتحلو ليك ملي يخرجو.':`الأساسيات فايتاك، وما خاصكش تعاودها.${soon?` دروس المستوى ${N(k)} جايين قريب، وغادي يكونو محلولين ليك.`:''}`}</p>
+    ${no1.length?`${P.lv>1?`<p style="margin-top:12px">راجع غير ${no1.length===1?'هادا':'هادو'} من المستوى 1:</p>`:''}<ol class="list tr">${no1.map(l=>`<li><button data-id="${l}" class="open"><span class="k">${l}</span><span class="t">${LESSONS[l-1].title}</span><span class="s">${S.done[l]!=null?'✓ سالا':'قرا الدرس'}</span></button></li>`).join('')}</ol>`:''}
+    <div class="exr">${first?`<button class="go" id="t1">بدا بـ: ${LESSONS[first-1].title}</button>`:''}${P.lv>1?`<button class="${first?'':'go'}" id="t2">خود شهادة المستوى 1</button><p class="note" style="margin:0">دير غير 3 أسئلة فالآخر ديال كل درس، بلا ما تقرا الدرس كامل.</p>`:''}${me?'':'<button id="t3">خبي النتيجة فحسابك</button>'}<button id="t4">عاود الاختبار</button><button id="t5">الدروس</button></div>`;bind();focus();
+    if($('.tr',el))$('.tr',el).onclick=e=>{const b=e.target.closest('button');if(b)open_(b.dataset.id)};if($('#t1'))$('#t1').onclick=()=>open_(first);
+    if($('#t2'))$('#t2').onclick=()=>open_((LESSONS.find(l=>l.id<=10&&S.done[l.id]==null)||LESSONS[0]).id);if($('#t3'))$('#t3').onclick=()=>window.ACADEMY?.open();$('#t4').onclick=()=>{S.test={r:{}};save();ask()};$('#t5').onclick=()=>{location.hash=''}}
+}
+
 // ---- صفحة الدرس
 let stop=null;
 function lesson(l){
   const el=$('#lesson'),nx=LESSONS[l.id],right=[];let left=3;
-  el.innerHTML=`<div class="top"><button class="quiet" id="back">→ الدروس</button><span>الدرس ${N(l.id+' / '+LESSONS.length)}</span></div><h1 tabindex="-1" style="outline:0">${l.title}</h1>
+  el.innerHTML=`<div class="top"><button class="quiet" id="back">→ الدروس</button><span>الدرس ${N(l.id+' / '+LESSONS.length)}</span></div><h1 tabindex="-1" style="outline:0">${l.title}</h1>${S.place?.lv>1||S.place?.ok.includes(l.id)?'<button id="skip" style="margin-top:10px">عارف هادشي؟ سير نيشان للأسئلة</button>':''}
   <p class="ask">${l.ask}</p>${l.askf?l.askf():''}<div class="three${l.words?' words':''}">${l.guess.map((g,i)=>`<button data-g="${i}" aria-pressed="false">${g}</button>`).join('')}</div><p class="say" aria-live="polite"></p>
   <section class="text" style="margin-top:14px">${l.text.map(t=>t.startsWith('<figure')?t:`<p>${t}</p>`).join('')}</section>
   <section id="toy"></section>
@@ -928,6 +996,7 @@ function lesson(l){
   <section id="quiz"><h2>3 أسئلة</h2>${l.quiz.map((q,i)=>`<div class="q" data-q="${i}"><h3>${i+1}. ${q.q}</h3>${q.f?q.f():''}${q.a.map((a,j)=>`<button data-a="${j}"><span>${a}</span><span class="v"></span></button>`).join('')}<p aria-live="polite"></p></div>`).join('')}</section>
   <section id="end" hidden aria-live="polite"></section>
   <section id="exs"><h2>التمارين</h2><p>10 تمارين على هاد الدرس، بالشارتات والحالات اللي كتوقع بصح.</p><button id="exg" style="width:100%;margin-top:12px;min-height:54px">${S.ex[l.id]?`كمل التمارين · ${N(exN(l.id)+' / 10')}`:'بدا التمارين'}</button></section>`;
+  if($('#skip'))$('#skip').onclick=()=>$('#quiz').scrollIntoView();
   $('#exg').onclick=()=>{location.hash='ex-'+l.id};
   $('#back').onclick=()=>{location.hash=''};
   $('.three',el).onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('.three button',el).forEach(x=>x.setAttribute('aria-pressed',x===b));$('.say',el).innerHTML=l.guessSay(+b.dataset.g)};
@@ -946,7 +1015,7 @@ function lesson(l){
   stop=TOYS[l.toy]($('#toy'));
 }
 function route(first){
-  stop?.();stop=null;const [,kind,id_]=location.hash.match(/^#(lesson|ex)-(\d+)$/)||[],id=+id_;let l=LESSONS.find(x=>x.id===id&&isOpen(x));
+  stop?.();stop=null;if(location.hash==='#test'){$('#home').hidden=true;$('#lesson').hidden=false;placement();return}const [,kind,id_]=location.hash.match(/^#(lesson|ex)-(\d+)$/)||[],id=+id_;let l=LESSONS.find(x=>x.id===id&&isOpen(x));
   if(l&&window.ACADEMY?.needAccount(id)){l=null;history.replaceState(null,'',location.pathname+location.search)}
   $('#home').hidden=!!l;$('#lesson').hidden=!l;if(l&&kind==='ex')exercises(l.id);else if(l){lesson(l);if(first!==true)$('#lesson h1').focus({preventScroll:true})}else{$('#lesson').innerHTML='';home()}
   scrollTo(0,0);
