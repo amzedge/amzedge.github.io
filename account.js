@@ -84,9 +84,11 @@ const say=e=>e?.net?'ما كاينش الكونيكسيون. شوف الأنتر
 const local=()=>{let d={};try{d=JSON.parse(localStorage.getItem(PAGE_KEY))?.done||{}}catch{}return{...d,...last}};
 const mine=()=>Object.keys(clean(local())).filter(k=>k<=100).length;      // 101-110 هوما التمارين
 const clean=d=>Object.fromEntries(Object.entries(d).filter(([k,v])=>/^\d{1,3}$/.test(k)&&v>=2).map(([k,v])=>[k,Math.min(3,v)]));
+const days=()=>{let d={};try{d=JSON.parse(localStorage.getItem(PAGE_KEY))?.days||{}}catch{}const k=Object.keys(d).sort().slice(-60);return Object.fromEntries(k.map(x=>[x,d[x]?1:0]))};
 async function sync(){
   const all=await rpc('save_progress',{p_done:clean(local())})||{};last={...last,...all};try{window.ACADEMY_LOAD?.(all)}catch{}
-  for(let i=0;i<LEVELS.length;i++){const[a,b]=LEVELS[i];let ok=true;for(let k=a;k<=b;k++)if(all[k]==null){ok=false;break}
+  try{window.ACADEMY_DAYS?.(await rpc('save_days',{p_days:days()}))}catch(e){if(e?.out)throw e}
+  for(let i=0;i<LEVELS.length;i++){const[a,b]=LEVELS[i];let ok=true;for(let k=a;k<=b;k++)if(all[k]==null){ok=false;break}if(all[186+i]==null)ok=false;
     if(ok&&!me.certs?.[i+1]){const code=await rpc('claim_certificate',{p_level:i+1});me.certs={...me.certs,[i+1]:code};keepMe();if(!open_())cert(i+1)}}
   return all}
 let later;const push=()=>{clearTimeout(later);later=setTimeout(()=>{if(me)sync().catch(()=>{})},600)};
@@ -94,20 +96,23 @@ let later;const push=()=>{clearTimeout(later);later=setTimeout(()=>{if(me)sync()
 /* ---- الشاشة ---- */
 const host=document.createElement('div'),root=host.attachShadow({mode:'open'});host.hidden=true;
 root.innerHTML=`<style>
-:host{all:initial;--bg:#0a1122;--up:#131d35;--line:#2b3859;--ink:#f2f5ff;--soft:#a9b5d1;--win:#4fa8ff;--lose:#ff6468;position:fixed;inset:0;z-index:999;color-scheme:dark}:host([hidden]){display:none}
+:host{all:initial;--onwin:#06101f;--edge:#46557f;--fire:#ff8f2e;--fire2:#ffd76a;--gold:#f2c14b;--ok:#3ecf8e;--mut:#3a4668;--bg:#0a1122;--up:#131d35;--line:#2b3859;--ink:#f2f5ff;--soft:#a9b5d1;--win:#4fa8ff;--lose:#ff6468;position:fixed;inset:0;z-index:999;color-scheme:dark}:host([hidden]){display:none}
+:host([data-light]){color-scheme:light;--bg:#f4f7fd;--up:#fff;--line:#d3dcec;--ink:#101b36;--soft:#53607d;--win:#1766d2;--lose:#cf2f38;--onwin:#fff;--edge:#a9b6d0;--mut:#c6d0e2;--gold:#9a6700;--ok:#0f8a57;--fire:#ee7a12;--fire2:#ffd76a}
 *{box-sizing:border-box;min-width:0}#w{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);color:var(--ink);font:400 17px/1.7 Cairo,Tahoma,sans-serif;direction:rtl;-webkit-text-size-adjust:100%}
 main{max-width:460px;margin:auto;padding:max(14px,env(safe-area-inset-top)) 20px max(32px,env(safe-area-inset-bottom))}h1{font-size:30px;font-weight:900;line-height:1.35;margin:0 0 6px;outline:0}h2{font-size:20px;margin:26px 0 4px}p{margin:0}.soft{color:var(--soft)}bdi{unicode-bidi:isolate}
 button,input{font:700 17px/1.4 Cairo,Tahoma,sans-serif}button{color:var(--ink);background:var(--up);border:1px solid var(--line);border-radius:12px;min-height:52px;width:100%;padding:8px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.go{background:var(--win);border-color:var(--win);color:#06101f;font-size:18px;min-height:56px;margin-top:6px}button[disabled]{opacity:.5;cursor:default}.txt{background:none;border:0;color:var(--soft);min-height:44px;text-decoration:underline;text-underline-offset:5px}.in{display:inline;width:auto;min-height:0;padding:0;font:inherit;color:var(--win)}
+.go{background:var(--win);border-color:var(--win);color:var(--onwin);font-size:18px;min-height:56px;margin-top:6px}button[disabled]{opacity:.5;cursor:default}.txt{background:none;border:0;color:var(--soft);min-height:44px;text-decoration:underline;text-underline-offset:5px}.in{display:inline;width:auto;min-height:0;padding:0;font:inherit;color:var(--win)}
 .x{display:block;width:auto;min-height:44px;padding:0 4px;margin:0 0 8px;background:none;border:0;color:var(--soft);font-weight:700}
 .bar{display:flex;gap:6px;margin:0 0 24px}.bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}.bar i.on{background:var(--win)}
 .tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin:20px 0 16px}.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--soft);margin-bottom:-1px}.tabs [aria-selected=true]{color:var(--ink);border-color:var(--win)}
-label.f{display:block;font-weight:700;margin-top:16px}label.f input{display:block;width:100%;height:54px;margin-top:6px;padding:0 16px;color:var(--ink);background:var(--up);border:1px solid #46557f;border-radius:12px;font-weight:600}
-input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}input::placeholder{color:#7f8cac;opacity:1}
+label.f{display:block;font-weight:700;margin-top:16px}label.f input{display:block;width:100%;height:54px;margin-top:6px;padding:0 16px;color:var(--ink);background:var(--up);border:1px solid var(--edge);border-radius:12px;font-weight:600}
+input:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}input::placeholder{color:var(--soft);opacity:1}
 label.c{display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:16px;line-height:1.6;cursor:pointer}label.c input{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--win)}
 .err{color:var(--lose);font-weight:700;min-height:1.7em;margin-top:8px}.small{font-size:14px;color:var(--soft);margin-top:14px}
 #code{width:100%;height:76px;margin-top:22px;text-align:center;direction:ltr;letter-spacing:.42em;padding:0 0 0 .42em;font-size:36px;font-weight:900;color:var(--ink);background:var(--up);border:2px solid var(--win);border-radius:14px}
-a.go{display:flex;align-items:center;justify-content:center;border-radius:12px;padding:8px 14px;font-weight:700;text-decoration:none}a.go:focus-visible{outline:3px solid #fff;outline-offset:2px}a.go.two{background:var(--up);border:1px solid var(--win);color:var(--ink)}#tg:not(:empty){margin:14px 0}#tg .small{margin-top:8px}
+a.go{display:flex;align-items:center;justify-content:center;border-radius:12px;padding:8px 14px;font-weight:700;text-decoration:none}a.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}a.go.two{background:var(--up);border:1px solid var(--win);color:var(--ink)}#tg:not(:empty){margin:14px 0}#tg .small{margin-top:8px}
+.ic{flex:none;vertical-align:-.2em}.st{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;border-block:1px solid var(--line);padding:12px 0;text-align:center}.st b{display:block;font-size:24px;font-weight:900;line-height:1.3}.st small{color:var(--soft);font-size:14px}.md{display:flex;align-items:center;gap:14px;margin-top:16px}.md b{font-size:22px;font-weight:900}.md p{line-height:1.45}.md small{color:var(--soft);font-size:15px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:16px;text-align:center;font-size:13px;color:var(--soft)}.wk i{display:grid;place-items:center;height:36px;width:36px;margin:0 auto 2px;border-radius:50%;background:var(--up)}.wk .now{color:var(--ink);font-weight:900}.wk .now i{outline:2px solid var(--fire);outline-offset:1px}
 canvas{display:block;width:100%;height:auto;margin:20px 0;border-radius:6px}.ok{color:var(--win);font-weight:900}
 .row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.row button{width:auto;min-height:44px}.red{color:var(--lose)}
 </style><div id="w" role="dialog" aria-modal="true" aria-label="حساب الأكاديمية"><main id="m"></main></div>`;
@@ -124,10 +129,10 @@ const ticks=()=>`<label class="c"><input type="checkbox" id="age" ${S.age?'check
 const nameBad=()=>S.name.trim().length<2?'كتب السمية ديالك.':!S.age?'خاصك توافق على الشروط باش تكمل.':'';
 
 function form(msg=''){const n=S.mode==='new',d=mine();
-  paint(bar(1)+`<h1>${n?(d>=FREE?'مزيان. صاوب حسابك وكمل':'صاوب حسابك'):'مرحبا بيك مرة أخرى'}</h1><p class="soft">${n?'فابور، وما كاينش مودباس. كتاخد شهادة ملي تسالي كل مستوى.':'عطينا الإيميل ديالك وغادي يوصلك كود باش تدخل.'}</p>
+  paint(bar(1)+`<h1>${n?(d>=FREE?'مزيان. صاوب حسابك وكمل':'صاوب حسابك'):'مرحبا بيك مرة أخرى'}</h1><p class="soft">${n?'فابور، وما كاينش مودباس. فين وصلتي، العداد، والشهادة كيبقاو محفوظين ليك.':'عطينا الإيميل ديالك وغادي يوصلك كود باش تدخل.'}</p>
   <div class="tabs" role="tablist"><button role="tab" data-m="new" aria-selected="${n}">حساب جديد</button><button role="tab" data-m="in" aria-selected="${!n}">عندي حساب</button></div>
   ${n?nameBox():''}<label class="f">الإيميل<input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="you@gmail.com" value="${esc(S.email)}"></label>${n?ticks():''}
-  <p class="err" aria-live="polite">${msg}</p><button class="go" id="send">صيفط ليا الكود</button><p class="small">كنخبيو غير السمية والإيميل وفين وصلتي. تقدر تمسح حسابك فأي وقت.</p>`);
+  <p class="err" aria-live="polite">${msg}</p><button class="go" id="send">صيفط ليا الكود</button><p class="small">كنخبيو غير السمية والإيميل وفين وصلتي. فالترتيب كيبانو غير الحروف اللولين من سميتك. تقدر تمسح حسابك فأي وقت.</p>`);
   m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{keep();S.mode=b.dataset.m;form()});if(n)$('#terms').onclick=()=>{keep();terms(form)};
   const send=async()=>{keep();const bad=n&&S.name.trim().length<2?'كتب السمية ديالك.':!good(S.email)?'هاد الإيميل ناقص فيه شي حاجة.':n?nameBad():'';if(bad)return err(bad);
     const b=$('#send');b.disabled=true;b.textContent='كنصيفطو...';err('');
@@ -161,7 +166,7 @@ function profile(msg=''){paint(bar(3)+`<h1>باقي غير السمية</h1><p c
   $('#terms').onclick=()=>{keep();terms(profile)};$('#sv').onclick=async()=>{keep();const b=nameBad();if(b)return err(b);$('#sv').disabled=true;try{await enter()}catch(e){if($('#sv')){$('#sv').disabled=false;err(say(e))}}}}
 function welcome(isNew){const n=mine();
   paint(bar(3)+`<h1>${isNew?'الحساب ديالك واجد':'مرحبا '+esc(me.name)} <span class="ok">✓</span></h1><p class="soft">${n?`${N(n)} ${n===1?'درس محفوظ':n===2?'جوج دروس محفوظين':n<11?'دروس محفوظين':'درس محفوظين'} فالحساب ديالك. تقدر تكمل من أي تليفون.`:'من دابا، فين وصلتي كيتحفظ فالحساب ديالك.'}</p>
-  <p style="margin-top:18px">ملي تسالي المستوى 1، هادي الشهادة ديالك:</p><canvas aria-label="مثال ديال الشهادة"></canvas><button class="go" id="next">${after!=null?(after>190?'كمل للاستراتيجية':after>40?'كمل للتحليل الأساسي':`كمل للدرس ${N(after)}`):'كمل للدروس'}</button>`);
+  <p style="margin-top:18px">ملي تسالي المستوى 1 وتنجح فالامتحان، هادي الشهادة ديالك:</p><canvas aria-label="مثال ديال الشهادة"></canvas><button class="go" id="next">${after!=null?(after>190?'كمل للاستراتيجية':after>40?'كمل للتحليل الأساسي':`كمل للدرس ${N(after)}`):'كمل للدروس'}</button>`);
   draw($('canvas'),{level:1,name:me.name,code:'AE - نموذج',date:'- / - / -'});$('#next').onclick=()=>close(true)}
 
 /* ---- الشهادة ---- */
@@ -189,18 +194,24 @@ async function tg(){const b=$('#tg');if(!b)return;const mine=b.dataset.k==='cert
     if(id){if(b!==$('#tg'))return;if(b.dataset.s!=='on'){b.dataset.s='on';b.innerHTML=mine?'<p class="small"><span class="ok">✓</span> Telegram مربوط. الشهادة غادي توصلك تما فدقيقة.</p>':'<div class="row"><span>Telegram <span class="ok">✓ مربوط</span></span><button id="toff">حيد الربط</button></div>';
       if($('#toff'))$('#toff').onclick=async e=>{e.target.disabled=true;try{await rpc('telegram_off')}catch(x){e.target.disabled=false;return err(say(x))}tg()}}return}
     const t=await rpc('telegram_link');if(b!==$('#tg')||!/^[0-9a-f]{32}$/.test(t))return;b.dataset.s='off';
-    b.innerHTML=`<a class="go two" target="_blank" rel="noopener" href="https://t.me/${BOT}?start=ac_${t}">${mine?'صيفطها ليا فـ Telegram':'ربط Telegram'}</a><p class="small">${mine?'غادي يتحل البوت ديالنا. ورك على Start وتوصلك.':'باش توصلك الشهادات فـ Telegram. غادي يتحل البوت ديالنا، ورك على Start.'}</p>`
+    b.innerHTML=`<a class="go two" target="_blank" rel="noopener" href="https://t.me/${BOT}?start=ac_${t}">${mine?'صيفطها ليا فـ Telegram':'ربط Telegram'}</a><p class="small">${mine?'غادي يتحل البوت ديالنا. ورك على Start وتوصلك.':'باش توصلك الشهادات، ويفكرك البوت كل نهار باش ما يطيحش ليك العداد. ورك على Start.'}</p>`
   }catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&open_()&&me&&$('#tg')?.dataset.s==='off')tg()});
 
 /* ---- حسابي ---- */
+const stats=()=>{let x;try{x=window.ACADEMY_STATS?.()}catch{}if(!x)return '';return `<div class="md">${x.medal}<p><b>${x.tier}</b><br><small>${x.next}</small></p></div><div class="st"><div>${x.flame}<b>${N(x.streak)}</b><small>العداد</small></div><div>${x.bolt}<b>${N(x.xp)}</b><small>XP</small></div><div>${x.batI}<b>${N(x.bat)}</b><small>البطارية</small></div></div>${x.week}<p class="small" style="text-align:center">أطول عداد: ${N(x.best)}. ${x.today?'اليوم تحسب.':'اليوم مازال ما تحسبش: دير التحدي.'}</p><button id="lb" style="margin:14px 0 6px">شوف الترتيب</button>`};
 async function account(msg=''){if(!me)return form();if(!me.name)return enter().catch(e=>{form(say(e))});const L=Object.keys(me.certs||{});
-  paint(`<h1>${esc(me.name||'الحساب ديالك')}</h1><p class="soft">${N(esc(me.email))}</p><div class="row" style="margin-top:18px"><span>الدروس اللي ساليتي</span><b>${N(mine())}</b></div>
+  paint(`<h1>${esc(me.name||'الحساب ديالك')}</h1><p class="soft">${N(esc(me.email))}</p>${stats()}<div class="row"><span>الدروس اللي ساليتي</span><b>${N(mine())}</b></div>
   ${L.map(l=>`<div class="row"><span>شهادة المستوى ${N(l)}</span><button data-c="${l}">شوفها</button></div>`).join('')}
   <div id="tg" data-k="acct"></div>
+  <h2>الألوان</h2><div class="tabs" style="margin-top:4px"><button data-th="dark">داكن</button><button data-th="light">فاتح</button></div>
+  <label class="c" id="rmL" hidden><input type="checkbox" id="rm"><span>ميساج كل نهار فـ Telegram باش ما يطيحش العداد.</span></label><label class="c"><input type="checkbox" id="bd" disabled><span>نبان فالترتيب (غير بأول الحروف).</span></label>
   <label class="c"><input type="checkbox" id="nw" ${me.news?'checked':''}><span>توصلني الدروس الجداد والعروض فالإيميل.</span></label><p class="err" aria-live="polite">${msg}</p>
   <button id="out">خرج من الحساب</button><button class="txt" id="tm" style="margin-top:10px">شروط الاستعمال</button><button class="txt red" id="del">مسح الحساب ديالي</button>`);
-  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>cert(b.dataset.c));$('#tm').onclick=()=>terms(account);tg();
+  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>cert(b.dataset.c));$('#tm').onclick=()=>terms(account);tg();if($('#lb'))$('#lb').onclick=()=>{close();location.hash='board'};
+  const th=()=>m.querySelectorAll('[data-th]').forEach(b=>{b.setAttribute('aria-selected',(document.documentElement.dataset.theme==='light'?'light':'dark')===b.dataset.th);b.onclick=()=>{window.ACADEMY_THEME?.(b.dataset.th);th()}});th();
+  const tog=(id,f)=>{$(id).onchange=async e=>{const c=e.target,v=c.checked;try{await rpc(f,{p_on:v});err('')}catch(x){c.checked=!v;err(say(x))}}};tog('#rm','set_remind');tog('#bd','set_board');
+  get('profiles?select=tg_id,remind,board').then(r=>{const p=r?.[0];if(!p||!$('#bd'))return;$('#rm').checked=p.remind;$('#rmL').hidden=!p.tg_id;$('#bd').checked=p.board;$('#bd').disabled=false}).catch(()=>{});
   $('#nw').onchange=async e=>{const v=e.target.checked;try{await rpc('save_profile',{p_name:me.name,p_news:v,p_age_ok:true});me.news=v;keepMe();err('')}catch(x){if($('#nw'))$('#nw').checked=!v;err(say(x))}};
   $('#out').onclick=async()=>{const a=me.a;me=null;keepMe();chip();http('POST','/auth/v1/logout?scope=local',{},a).catch(()=>{});close()};
   let sure=false;$('#del').onclick=async e=>{const b=e.target;if(!sure){sure=true;b.textContent='متأكد؟ كيتمسح كلشي وما كيرجعش. ورك مرة أخرى';setTimeout(()=>{if(b.isConnected){sure=false;b.textContent='مسح الحساب ديالي'}},6000);return}
@@ -208,21 +219,24 @@ async function account(msg=''){if(!me)return form();if(!me.name)return enter().c
 function terms(back){paint(`<h1>شروط الاستعمال</h1>
   <h2>شنو هادشي</h2><p>دروس فابور باش تفهم التداول. ماشي نصيحة مالية، وما كنضمنو حتى ربح. التداول فيه خسارة، وتقدر تخسر فلوسك كاملة. أي صفقة ديرها، القرار ديالك نتا.</p>
   <h2>شكون يقدر يتسجل</h2><p>اللي عندو 18 عام ولا كثر.</p>
-  <h2>شنو كنخبيو</h2><p>السمية، الإيميل، الدروس اللي ساليتي، والشهادات. وإلا ربطتي Telegram، كنخبيو حتى الرقم ديال الحساب ديالك فيه (ID). هادشي كيتخزن عند Supabase فإيرلندا (أوروبا). ما كنبيعو المعلومات ديالك لحتى واحد.</p>
+  <h2>شنو كنخبيو</h2><p>السمية، الإيميل، الدروس والامتحان، النهارات ديال التحدي، والشهادات. وإلا ربطتي Telegram، كنخبيو حتى الرقم ديال الحساب ديالك فيه (ID). هادشي كيتخزن عند Supabase فإيرلندا (أوروبا). ما كنبيعو المعلومات ديالك لحتى واحد.</p>
   <h2>علاش كنستعملو الإيميل</h2><p>باش تدخل للحساب، وباش نقدرو نصيفطو ليك الشهادة. الدروس الجداد والعروض كيوصلوك غير إلا وافقتي عليهم، وتقدر تحبسهم من "حسابي".</p>
-  <h2>الشهادة</h2><p>كتقول بلي ساليتي الدروس ديال المستوى. ماشي دبلوم مهني وماشي ترخيص.</p>
+  <h2>الترتيب</h2><p>كيبانو فيه غير أول حروف من السمية، XP، العداد، وشحال من درس. تقدر تخبي راسك من "حسابي".</p>
+  <h2>التذكير</h2><p>إلا ربطتي Telegram، كيوصلك ميساج واحد فالنهار. تقدر تحبسو من "حسابي" ولا من البوت.</p>
+  <h2>الشهادة</h2><p>كتقول بلي ساليتي الدروس ونجحتي فالامتحان ديال المستوى. ماشي دبلوم مهني وماشي ترخيص.</p>
   <h2>إلا بغيتي تمسح كلشي</h2><p>دخل لـ "حسابي" وورك على "مسح الحساب ديالي". للأسئلة: ${N('@AmzEdgeSupport')} فـ Telegram.</p><button class="go" id="bk" style="margin-top:26px">رجع</button>`);$('#bk').onclick=()=>back()}
 
 /* ---- الزر الفوق والربط مع الصفحة ---- */
 function chip(){let b=document.querySelector('#acct');if(!b){const h=document.querySelector('#home');if(!h)return;b=document.createElement('div');b.id='acct';h.prepend(b)}b.style.marginBottom='14px';
-  b.innerHTML='<button type="button" style="min-height:44px;padding:4px 16px;border-radius:12px;font:700 16px/1.4 Cairo,Tahoma,sans-serif;color:#f2f5ff;background:#131d35;border:1px solid #2b3859;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></button>';
+  b.innerHTML='<button type="button" style="min-height:44px;padding:4px 16px;border-radius:12px;font:700 16px/1.4 Cairo,Tahoma,sans-serif;color:var(--ink,#f2f5ff);background:var(--up,#131d35);border:1px solid var(--line,#2b3859);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></button>';
   const z=document.querySelector('#reset');if(z)z.hidden=ready();const t=b.firstChild;t.textContent=me?(me.name||'حسابي'):'دخل لحسابك';t.setAttribute('aria-label',me?'حسابي':'دخل لحسابك');t.onclick=()=>{after=null;if(me)account();else{S.mode='in';form()}}}
 window.ACADEMY={
   needAccount(id){id=+id||FREE+1;if(ready()||id<=FREE||id===41||id===191)return false;       // أول درس فكل قسم بلا حساب
     after=id;if(me)account();else{S.mode='new';form()}return true},
   progress(d){last=me?{...last,...clean(d||{})}:clean(d||{});if(me)push()},
+  days(){if(me)push()},board:w=>rpc('board',{p_week:w}),theme:t=>host.toggleAttribute('data-light',t==='light'),
   signed:ready,open(){if(me)account();else{S.mode='new';form()}}};
 let seen='';const watch=()=>setTimeout(()=>{const s=JSON.stringify(clean(local()));if(s!==seen){seen=s;if(ready())push()}},300);
-const start=()=>{chip();seen=JSON.stringify(clean(local()));addEventListener('click',watch);scan();addEventListener('hashchange',scan);if(me)sync().catch(()=>{});addEventListener('storage',e=>{if(e.key===MY_KEY){try{me=JSON.parse(e.newValue)}catch{me=null}chip()}})};
+const start=()=>{chip();host.toggleAttribute('data-light',document.documentElement.dataset.theme==='light');seen=JSON.stringify(clean(local()));addEventListener('click',watch);scan();addEventListener('hashchange',scan);if(me)sync().catch(()=>{});addEventListener('storage',e=>{if(e.key===MY_KEY){try{me=JSON.parse(e.newValue)}catch{me=null}chip()}})};
 document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start();
 })();
