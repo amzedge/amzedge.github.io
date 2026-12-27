@@ -153,6 +153,16 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 @media(max-width:350px){.pills>*{font-size:14px;gap:4px}.hub i{width:92px;height:92px}.nd{width:140px;font-size:15px}.lb li{gap:6px}.why_ button{font-size:14px}}
 
 .out+.ans>li:first-child{border-top:0}
+
+.hub.fogs{margin-top:22px}.fogs button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:calc(1 - var(--k)*.13)}
+.fogs button:focus-visible{outline:3px solid var(--win);outline-offset:6px;border-radius:24px}
+.fogs i,.fogb i{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;width:104px;height:104px;border-radius:28px;background:radial-gradient(circle at 50% 30%,#26345c,#0c1428 75%);border:1px solid #2b3859;box-shadow:0 6px 0 #070d1c;font-style:normal;margin-bottom:12px}
+.fogs i svg,.fogb i svg{width:54px;height:54px;color:#8ea6dc;filter:blur(5px);opacity:.75}.fogb i svg{filter:blur(1.5px);opacity:1}
+.fogs u,.fogb u{position:absolute;inset:-30%;z-index:1;text-decoration:none;background:radial-gradient(closest-side at 30% 62%,rgba(196,210,240,.42),transparent),radial-gradient(closest-side at 66% 40%,rgba(150,172,220,.34),transparent),radial-gradient(closest-side at 78% 74%,rgba(210,222,246,.36),transparent);animation:fog 9s ease-in-out infinite alternate;animation-delay:calc(var(--k,0)*-2.3s)}
+.fogs u+u,.fogb u+u{transform:scaleX(-1);animation-name:fog2;animation-duration:13s;opacity:.8}
+.fogs b{font-size:20px;font-weight:900;letter-spacing:2px;color:var(--soft)}.fogs small{color:var(--soft)}
+@keyframes fog{from{transform:translate(-14%,4%)}to{transform:translate(14%,-5%)}}@keyframes fog2{from{transform:scaleX(-1) translate(-16%,-6%)}to{transform:scaleX(-1) translate(12%,7%)}}
+@media(prefers-reduced-motion:reduce){.fogs u,.fogb u{animation:none}}
 </style>
 <script>
 {
@@ -585,7 +595,7 @@ const EX={
 
 // ---- فين وصل (كيبقى غير فهاد التليفون)
 const KEY='amzedge-academy-v1';let S={done:{},toy:{},ex:{},days:{}};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={done:o.done||{},toy:o.toy||{},ex:o.ex||{},days:o.days||{},sim:o.sim||undefined,exam:o.exam||null,bat:o.bat||null,xp:o.xp,tier:o.tier,bw:o.bw}}catch{}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={done:o.done||{},toy:o.toy||{},ex:o.ex||{},days:o.days||{},sim:o.sim||undefined,exam:o.exam||null,bat:o.bat||null,xp:o.xp,tier:o.tier,bw:o.bw,q:o.q}}catch{}
 for(let k=151;k<=182;k++)delete S.done[k];        // بقايا اختبار المستوى القديم
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const isOpen=l=>{const p=LESSONS[l.id-2];return !!l.ready&&(S.done[l.id]!=null||!p||!p.ready||S.done[p.id]!=null)};
@@ -980,7 +990,7 @@ function exercises(n){
     const done=(ok,extra='')=>{if(!ok)batHit();const first=e.r[i]==null;if(first||redo)e.r[i]=ok?1:0;if(!redo&&first)e.i=Math.min(9,at+1);save();exGrade(n);
       $(`.exb i:nth-child(${at+1})`,el).className=ok?'w':'x';
       $('.why',el).innerHTML=`${extra}<p><b class="${ok?'b':'r'}">${ok?'✓ صح.':'✗ لا.'}</b> ${q.why}</p>${q.g?q.g():''}<button class="go" id="nx">${at+1<list.length?'الجاي':'شوف النتيجة'}</button>`;
-      $('#nx').onclick=()=>{if(++at<list.length)ask();else result()};const w=$('.why',el);w.scrollIntoView({block:w.offsetHeight>innerHeight*.7?'start':'nearest'})};
+      $('#nx').onclick=()=>{if(++at<list.length)ask();else{if(!redo)dayDone();result()}};const w=$('.why',el);w.scrollIntoView({block:w.offsetHeight>innerHeight*.7?'start':'nearest'})};
     if(T)$('.exa',el).onclick=v=>{const b=v.target.closest('button');if(!b||b.disabled)return;const a=+b.dataset.a;$$('.exa button',el).forEach(x=>x.disabled=true);const g=$(`[data-a="${q.ok}"]`,el);g.classList.add('ok');$('.v',g).textContent='✓';if(a!==q.ok){b.classList.add('no');$('.v',b).textContent='✗'}done(a===q.ok)};
     else $('.exn',el).onsubmit=v=>{v.preventDefault();const inp=$('#ans'),x=digits(inp.value);if(Number.isNaN(x)){inp.focus();$('.why',el).innerHTML='<p>كتب رقم، مثلاً <bdi dir="ltr">12.5</bdi>.</p>';return}
       const ok=Math.abs(x-q.n)<=(q.e??1e-9)+1e-12;inp.disabled=true;inp.classList.add(ok?'ok':'no');$('.exn button',el).hidden=true;done(ok,ok?'':`<p class="ansr">الجواب: <b>${/^[A-Z%]/.test(q.u)?N(fmt(q.n)+q.u):N(fmt(q.n))+' '+q.u}</b></p>`)}}
@@ -1439,12 +1449,14 @@ const batFull=()=>{const n=batN();if(n===BATM)return '';const m=Math.ceil(((BATM
 const BATI=(n,z=30)=>{const k=n>9?'var(--ok)':n>4?'var(--gold)':'var(--lose)';return `<svg class="ic" viewBox="0 0 34 18" width="${z}" height="${z*18/34}" aria-hidden="true"><rect x="1.2" y="1.2" width="28" height="15.6" rx="4.5" fill="none" stroke="${k}" stroke-width="2.2"/><rect x="30.8" y="5.5" width="2.6" height="7" rx="1.3" fill="${k}"/><rect x="4" y="4" width="${(22.4*n/BATM).toFixed(1)}" height="10" rx="2.2" fill="${k}"/></svg>`};
 const batH=()=>{const n=batN();return `<span class="bat" role="img" aria-label="البطارية ${n} من ${BATM}">${BATI(n)}<b>${N(n)}</b></span>`},batDraw=()=>$$('.bat').forEach(e=>{e.outerHTML=batH()});
 const batOut=(el,back)=>{el.innerHTML=topB('البطارية',back[0])+`<div class="stk">${BATI(0,96)}<h1 class="exq" tabindex="-1" style="font-size:26px;font-weight:900">سالات البطارية</h1></div><p style="text-align:center">كل غلطة كتنقص شرطة. كتزيد وحدة كل ${N(20)} دقيقة، وكتعمر كاملة من بعد ${batFull()}.</p>
-  <div class="exr">${TODAY()==null?`<button class="go" id="o1">تحدي اليوم: ${N('+5')}</button>`:''}<button id="o2">قرا شي درس</button><button id="o3">تداول بلا فلوس</button></div><p class="note">قراية الدروس ديما محلولة، والبطارية ما كتنقصش فيها.</p>`;$('#back').onclick=()=>{location.hash=back[1]};if($('#o1'))$('#o1').onclick=()=>{location.hash='daily'};$('#o2').onclick=()=>{location.hash='s-1'};$('#o3').onclick=()=>{location.hash='sim'};scrollTo(0,0);$('.exq').focus({preventScroll:true})};
+  <div class="exr">${S.q!==dayS()?`<button class="go" id="o1">سؤال اليوم: ${N('+5')}</button>`:''}<button id="o2">قرا شي درس</button><button id="o3">تداول بلا فلوس</button></div><p class="note">قراية الدروس ديما محلولة، والبطارية ما كتنقصش فيها.</p>`;$('#back').onclick=()=>{location.hash=back[1]};if($('#o1'))$('#o1').onclick=()=>{location.hash='q'};$('#o2').onclick=()=>{location.hash='s-1'};$('#o3').onclick=()=>{location.hash='sim'};scrollTo(0,0);$('.exq').focus({preventScroll:true})};
 const daysAr=n=>n===1?'نهار واحد':n===2?'جوج نهارات':n<11?`${N(n)} نهارات`:`${N(n)} نهار`;
 const week=()=>{const w=(new Date(dayS()).getUTCDay()+6)%7;return ['إث','ثل','أر','خم','جم','سب','حد'].map((t,i)=>({t,on:i<=w&&S.days[dayS(w-i)]!=null,now:i===w,off:i>w}))};
 const weekH=()=>`<div class="wk" role="img" aria-label="هاد السيمانة: ${week().filter(d=>d.on).length} من 7">${week().map(d=>`<span class="${d.on?'on':''} ${d.now?'now':''}"><i>${FLAME(20,d.on)}</i>${d.t}</span>`).join('')}</div>`;
 let xpT;const toast=t=>{let b=$('#toast');if(!b){b=document.createElement('div');b.id='toast';b.setAttribute('role','status');document.body.append(b)}b.innerHTML=t;b.className='on';clearTimeout(xpT);xpT=setTimeout(()=>{b.className=''},2600)};
-const xpTick=quiet=>{const x=xpAll(),d=x-(S.xp??x),k=tierI(),up=S.tier!=null&&k>S.tier;S.xp=x;S.tier=k;save();if(!quiet&&d>0)toast(`${up?MEDAL(k,26):BOLT(20)} ${N('+'+d+' XP')}${up?` · وصلتي لـ ${TIER[k][0]}`:''}`)};
+const xpTick=(quiet,day)=>{const x=xpAll(),d=x-(S.xp??x),k=tierI(),up=S.tier!=null&&k>S.tier;S.xp=x;S.tier=k;save();if(!quiet&&d>0)toast(`${day?`${FLAME(22,1)} ${N(streakN())} `:''}${up?MEDAL(k,26):BOLT(20)} ${N('+'+d+' XP')}${up?` · وصلتي لـ ${TIER[k][0]}`:''}`)};
+// النهار كيتحسب غير ملي يدوز شي حاجة: درس، سلسلة، نهار فالسيميلاتور، الامتحان، ولا اختبار القاموس
+const dayDone=()=>{const nw=TODAY()==null;if(nw){S.days[dayS()]=1;save();window.ACADEMY?.days?.()}xpTick(false,nw)};
 window.ACADEMY_DAYS=d=>{for(const[k,v]of Object.entries(d||{}))if(/^20\d\d-\d\d-\d\d$/.test(k)&&S.days[k]==null)S.days[k]=v?1:0;xpTick(true);if(!$('#home').hidden)home()};
 window.ACADEMY_STATS=()=>({streak:streakN(),best:bestN(),today:TODAY()!=null,xp:xpAll(),tier:TIER[tierI()][0],medal:MEDAL(tierI(),64),bat:batN(),batI:BATI(batN(),34),full:batFull(),week:weekH(),flame:FLAME(26,streakN()>0),bolt:BOLT(24)});
 // ---- سؤال واحد: كيخدم للتحدي (كيصحح نيشان) وللامتحان (بلا تصحيح)
@@ -1468,13 +1480,18 @@ const topB=(t,b='الرئيسية')=>`<div class="top"><button class="quiet" id=
 // غير أسئلة الاختيار (بلا حساب)، مخلطين بترتيب ثابت باش ما يتعاودو حتى يسالاو كاملين
 const dayQ=()=>{const P=[1,2,3,4,5,6,7,8,9,10,41,42,43,44,45,96,97,98,99,100].flatMap(n=>EX[n].map((q,i)=>({n,i,q}))).filter(x=>x.q.n==null),r=rng(2027);for(let k=P.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[P[k],P[j]]=[P[j],P[k]]}return P[Math.floor(Date.parse(dayS())/864e5)%P.length]};
 function daily(){
-  const el=$('#lesson'),x=dayQ(),l=L_(x.n),part=x.n>95?'الاستراتيجيات':x.n>40?'التحليل الأساسي':'الدروس';
-  const foot=()=>{const n=streakN(),sg=window.ACADEMY?.signed?.();return `<div class="stk">${FLAME(54,1)}<p><b>${daysAr(n)}</b>${n>1?' متتابعة':''}</p></div>${weekH()}
-    <p style="text-align:center;margin-top:12px">${n===1?'رجع غدا باش يولي العداد 2.':n<7?`باقي ${daysAr(7-n)} باش تكمل سيمانة.`:'ما تخليهش يطيح: رجع غدا.'}</p>
-    <div class="exr"><button class="go" id="d1">${sg?'شوف الترتيب':'خبي العداد فحسابك'}</button><button id="d2">تحدى صاحبك</button><button id="d3">${open1(l)?`${part}: ${l.title}`:'كمل الدروس'}</button></div>`};
-  const bind=()=>{$('#d1').onclick=()=>window.ACADEMY?.signed?.()?(location.hash='board'):window.ACADEMY?.open();$('#d2').onclick=async e=>{const b=e.currentTarget,d={text:`جاوبت على تحدي اليوم فأكاديمية AmzEdge. العداد ديالي: ${streakN()} 🔥 واش تقدر عليه؟`,url:location.href.split('#')[0]+'#daily'};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);b.textContent='✓ تنسخ الرابط'}}catch{}};$('#d3').onclick=()=>open1(l)?open_(l.id):goHome()};
-  if(TODAY()!=null){el.innerHTML=topB('تحدي اليوم')+`<h1 class="exq" tabindex="-1" style="font-size:28px;font-weight:900">سالا تحدي اليوم</h1><p>${TODAY()?'جاوبتي صحيح.':'ما جاوبتيش صحيح، ولكن النهار تحسب.'} السؤال الجديد كيخرج نص الليل.</p>`+foot();bindBack();bind();$('.exq').focus({preventScroll:true});return}
-  askQ(el,x.q,{top:topB('تحدي اليوم')+`<p class="sub" style="font-weight:700">${part}: ${l.title}</p>`,next:r=>{S.days[dayS()]=r?1:0;save();batAdd(5);xpTick();window.ACADEMY?.days?.();$('#aft').innerHTML=foot();bind()}});bindBack()}
+  const el=$('#lesson'),n=streakN(),ok=TODAY()!=null,sg=window.ACADEMY?.signed?.(),x=nextUp();
+  el.innerHTML=topB('العداد')+`<div class="stk">${FLAME(84,n>0)}<h1 class="exq" tabindex="-1">${n?`${daysAr(n)}`:'بدا العداد ديالك'}</h1></div>${weekH()}
+  <p style="text-align:center;margin-top:14px"><b>${ok?'اليوم تحسب ✓':'اليوم مازال ما تحسب.'}</b> ${ok?'رجع غدا باش ما يطيحش.':n?'دوز حاجة وحدة قبل نص الليل باش ما يطيحش:':'دوز حاجة وحدة باش يتحسب:'}</p>
+  ${ok?'':'<ul class="tl"><li>درس (2 من 3 على الأقل)</li><li>سلسلة ديال 10 تمارين</li><li>نهار فـ «تداول بلا فلوس»، بصفقة وحدة على الأقل</li><li>الامتحان</li><li>اختبار القاموس (7 من 10 على الأقل)</li></ul>'}
+  <div class="exr">${x?`<button class="${ok?'':'go'}" id="d1">${x.t}: ${x.n}</button>`:''}<button id="d2">${sg?'شوف الترتيب':'خبي العداد فحسابك'}</button><button id="d3">تحدى صاحبك</button>${S.q!==dayS()?`<button id="d4">سؤال اليوم: ${N('+5')} فالبطارية</button>`:''}</div>`;bindBack();$('.exq').focus({preventScroll:true});
+  if(x)$('#d1').onclick=x.go;$('#d2').onclick=()=>sg?(location.hash='board'):window.ACADEMY?.open();if($('#d4'))$('#d4').onclick=()=>{location.hash='q'};
+  $('#d3').onclick=async e=>{const b=e.currentTarget,d={text:`${n?`العداد ديالي فأكاديمية AmzEdge: ${daysAr(n)} 🔥`:'بديت كنتعلم التداول فأكاديمية AmzEdge، فابور.'} واش تقدر عليه؟`,url:location.href.split('#')[0]};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);b.textContent='✓ تنسخ الرابط'}}catch{}}}
+// سؤال اليوم: بونوس ديال البطارية فقط، ما كيتحسبش فالعداد
+function qday(){
+  const el=$('#lesson'),x=dayQ(),l=L_(x.n),part=x.n>95?'الاستراتيجيات':x.n>40?'التحليل الأساسي':'الدروس',foot='<div class="exr"><button class="go" id="d3">كمل التعلم</button></div>',bind=()=>{$('#d3').onclick=goHome};
+  if(S.q===dayS()){el.innerHTML=topB('سؤال اليوم')+`<h1 class="exq" tabindex="-1" style="font-size:28px;font-weight:900">جاوبتي على سؤال اليوم</h1><p>السؤال الجديد كيخرج نص الليل.</p>`+foot;bindBack();bind();$('.exq').focus({preventScroll:true});return}
+  askQ(el,x.q,{top:topB('سؤال اليوم')+`<p class="sub" style="font-weight:700">${part}: ${l.title}</p>`,next:()=>{S.q=dayS();save();batAdd(5);$('#aft').innerHTML=`<p>${BATI(batN(),34)} <b>${N('+5')}</b></p>`+foot;bind()}});bindBack()}
 // ---- الامتحان: 20 سؤال، 16 باش تنجح. S.exam={z البذرة, i, r}
 const rng=z=>()=>{z=z+0x6D2B79F5|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function examQ(z){const r=rng(z),R={i:(a,b)=>a+Math.floor(r()*(b-a+1)),p:a=>a[Math.floor(r()*a.length)]},mix=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
@@ -1490,6 +1507,7 @@ function exam(){
   function ask(){const X=examQ(S.exam.z),i=S.exam.r.length,x=X[i];askQ(el,x.q,{ord:x.ord,exam:1,nextT:i<19?'الجاي':'شوف النتيجة',top:topB(`سؤال ${N(`${i+1} / 20`)}`)+`<div class="exb" aria-hidden="true">${X.map((_,k)=>`<i class="${k<i?'w':k===i?'now':''}"></i>`).join('')}</div>`,next:r=>{S.exam.r.push(r?1:0);save();S.exam.r.length<20?ask():result(1)}});bindBack()}
   function result(fresh){const X=examQ(S.exam.z),n=S.exam.r.reduce((a,b)=>a+b,0),ok=n>=PASS,sg=window.ACADEMY?.signed?.();
     if(ok&&fresh){S.done[EXAM]=Math.max(n>=19?3:2,S.done[EXAM]||0);save();xpTick();told()}
+    if(fresh)dayDone();
     const bad=X.map((x,i)=>[x,i]).filter(([,i])=>!S.exam.r[i]),rev=[...new Set(bad.map(([x])=>x.l))].sort((a,b)=>a-b);
     el.innerHTML=topB('النتيجة')+`<h1 class="exq" tabindex="-1" style="font-size:32px;font-weight:900">${ok?'نجحتي':'ما نجحتيش هاد المرة'}</h1><p style="font-size:24px;font-weight:900">${N(n+' / 20')}</p>
     <div class="exb" aria-hidden="true">${S.exam.r.map(v=>`<i class="${v?'w':'x'}"></i>`).join('')}</div>
@@ -1505,7 +1523,7 @@ async function board(){
   <div class="pills big"><span>${FLAME(24,streakN()>0)}<b>${N(streakN())}</b><small>نهارات</small></span><span>${BOLT(24)}<b>${N(num(x))}</b><small>XP</small></span><span>${CUP(24)}<b id="mp">-</b><small>البلاصة</small></span></div>
   <div class="md">${MEDAL(tierI(),58)}<p><b>${TIER[tierI()][0]}</b></p></div>
   ${sg?`<div class="seg two" role="group" aria-label="المدة"><button data-w="1">هاد السيمانة</button><button data-w="0">من الأول</button></div><div id="bl" aria-live="polite"><p class="note">كنجيبو الترتيب...</p></div>`:`<p style="margin-top:16px">تسجل باش تدخل للترتيب وتشوف فين واصلين الناس. ما كيبان من السمية ديالك غير الحروف اللولين.</p><button class="go" id="bs" style="width:100%;min-height:56px;margin-top:14px">صاوب حسابك</button>`}
-  <h2 class="two1">كيفاش كتجمع الـ XP</h2>${tbl(['شنو درتي','XP'],[['تحدي اليوم',N('5 - 10')],['درس',N('20 - 30')],['سلسلة ديال 10 تمارين',N('40 - 60')],['نهارات فـ «تداول بلا فلوس»',N('20 - 100')],['الامتحان',N('100')]],'الرقم الكبير ملي كتجاوب صحيح على كلشي.')}`;bindBack();$('.exq').focus({preventScroll:true});
+  <h2 class="two1">كيفاش كتجمع الـ XP</h2>${tbl(['شنو درتي','XP'],[['نهار فالعداد',N('10')],['درس',N('20 - 30')],['سلسلة ديال 10 تمارين',N('40 - 60')],['نهارات فـ «تداول بلا فلوس»',N('20 - 100')],['الامتحان',N('100')]],'الرقم الكبير ملي كتجاوب صحيح على كلشي.')}`;bindBack();$('.exq').focus({preventScroll:true});
   if(!sg){$('#bs').onclick=()=>window.ACADEMY?.open();return}
   const load=async()=>{$$('[data-w]',el).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===wk));let d;try{d=await window.ACADEMY.board(!!wk)}catch{const b=$('#bl');if(b)b.innerHTML='<p class="note">ما قدرناش نجيبو الترتيب دابا. عاود من بعد دقيقة.</p>';return}
     const b=$('#bl');if(!b)return;const mine=d.list.find(r=>r.me);$('#mp').innerHTML=mine?N('#'+mine.pos):'-';
@@ -1538,14 +1556,17 @@ const nextUp=()=>{for(const s of SEC){const l=s.L.find(l=>S.done[l.id]==null&&op
 // لوحة من لتحت: للدروس وللقاموس
 function sheet(h){const p=document.activeElement,b=document.createElement('div');b.id='sheet';b.innerHTML=`<div class="bd"></div><div class="sh_" role="dialog" aria-modal="true" tabindex="-1"><button class="quiet x" aria-label="سد">✕</button>${h}</div>`;$('#sheet')?.remove();document.body.append(b);
   const d=$('.sh_',b),close=()=>{b.remove();removeEventListener('hashchange',close);if(p?.isConnected)p.focus({preventScroll:true})};$('.bd',b).onclick=$('.x',b).onclick=close;b.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const f=$$('button,a',d);if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}};addEventListener('hashchange',close);d.focus({preventScroll:true});return{el:d,close}}
+const SOON=['<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.5H4.500V7A3.200 3.200 0 0 0 8 10M16 5.500h3.500V7A3.200 3.200 0 0 1 16 10M12 13v4M8 20h8M9.500 17h5" fill="currentColor"/>','<circle cx="8.500" cy="8.500" r="3" fill="currentColor"/><circle cx="16.500" cy="9.500" r="2.400" fill="currentColor"/><path d="M2.500 19c.4-3.600 2.900-5.500 6-5.500s5.600 1.900 6 5.500zM15.500 13.800c3-.4 5.300 1.400 5.800 5.200h-4.300" fill="currentColor"/>','<path d="M13 2.500 5 13.500h6l-1 8 8.500-12h-6z" fill="currentColor"/>','<path d="m12 3 2.700 5.700 6.200.8-4.500 4.300 1.100 6.200-5.500-3-5.500 3 1.100-6.200L3.100 9.500l6.200-.8z" fill="currentColor"/>'];
 function home(){
-  const n=nextUp(),fresh=!Object.keys(S.done).length&&!Object.keys(S.days).length,q=TODAY();
+  const n=nextUp(),fresh=!Object.keys(S.done).length,q=TODAY();
   const T=[...SEC.map(s=>[`s-${s.k}`,ICO[s.i],s.t,`${N(secN(s)+' / '+s.L.length)}`,s.c,s.on]),['sim',ICO.sim,'تداول بلا فلوس',S.sim?.n?`${daysAr(S.sim.n)}`:'نهارات حقيقية','lose'],['exam-1',ICO.exam,'الامتحان والشهادة',S.done[EXAM]?'✓ نجحتي':examOk()?'محلول':'من بعد الدروس','gold2','ongold'],['words',ICO.words,'القاموس',`${N(WORDS.length)} كلمة`,'win']];
   $('#hub').innerHTML=`<div class="pills"><a href="#daily" aria-label="العداد: ${streakN()} نهار">${FLAME(24,streakN()>0)}<b>${N(streakN())}</b></a><a href="#board" aria-label="${xpAll()} XP">${BOLT(22)}<b>${N(num(xpAll()))}</b></a><a href="#board" aria-label="الميدالية: ${TIER[tierI()][0]}">${MEDAL(tierI(),26)}<b>${TIER[tierI()][0]}</b></a><button id="bt">${batH()}</button></div>
-  <a class="dc" href="#daily"><span class="dt">${FLAME(40,q!=null)}<span><b>${q!=null?'سالا تحدي اليوم':'تحدي اليوم'}</b><small>${q!=null?`${daysAr(streakN())}. رجع غدا.`:streakN()?`ما تخليش العداد ديال ${daysAr(streakN())} يطيح`:'سؤال واحد، 30 ثانية'}</small></span></span>${weekH()}</a>
+  <a class="dc" href="#daily"><span class="dt">${FLAME(40,q!=null)}<span><b>${q!=null?'اليوم تحسب ✓':streakN()?'خلي العداد شاعل':'بدا العداد ديالك'}</b><small>${q!=null?`${daysAr(streakN())}. رجع غدا.`:'دوز درس ولا تمارين باش يتحسب اليوم'}</small></span></span>${weekH()}</a>
   ${n?`<button class="go" id="start"><small>${fresh?'بدا من هنا':n.t}</small>${n.n}</button>`:''}
-  <div class="hub">${T.map(([h,i,t,s,c,on='bg'])=>`<a href="#${h}" style="--c:var(--${c});--on:var(--${on})"><i>${P24(i)}</i><b>${t}</b><small>${s}</small></a>`).join('')}</div>`;
-  if(n)$('#start').onclick=n.go;$('#bt').onclick=()=>sheet(`<div class="stk">${BATI(batN(),96)}<h2>${N(batN()+' / '+BATM)}</h2></div><p style="text-align:center">كل غلطة فالتمارين ولا فأسئلة الدرس كتنقص شرطة. ${batN()<BATM?`كتعمر كاملة من بعد ${batFull()}.`:'دابا عامرة.'} تحدي اليوم كيزيدك ${N(5)}.</p>`);
+  <div class="hub">${T.map(([h,i,t,s,c,on='bg'])=>`<a href="#${h}" style="--c:var(--${c});--on:var(--${on})"><i>${P24(i)}</i><b>${t}</b><small>${s}</small></a>`).join('')}</div>
+  <div class="hub fogs" role="group" aria-label="قريباً">${SOON.map((d,k)=>`<button style="--k:${k}" aria-label="قريباً"><i>${P24(d)}<u></u><u></u></i><b>؟؟؟</b><small>قريباً</small></button>`).join('')}</div>`;
+  $('.fogs').onclick=e=>{if(!e.target.closest('button'))return;const h=sheet(`<div class="stk fogb"><i>${P24('<path d="M9 9.2a3.2 3.2 0 1 1 4.8 2.8c-1.2.7-1.8 1.4-1.8 2.7"/><circle cx="12" cy="18.200" r="1" fill="currentColor"/>')}<u></u><u></u></i><h2>شي حاجة كتتصاوب</h2></div><p style="text-align:center">مازال ما نقدروش نقولو شنو هي. كمل دروسك، وغادي تلقاها هنا نهار تحل.</p><div class="exr"><button class="go">واخا</button></div>`);$('.go',h.el).onclick=h.close};
+  if(n)$('#start').onclick=n.go;$('#bt').onclick=()=>sheet(`<div class="stk">${BATI(batN(),96)}<h2>${N(batN()+' / '+BATM)}</h2></div><p style="text-align:center">كل غلطة فالتمارين ولا فأسئلة الدرس كتنقص شرطة. ${batN()<BATM?`كتعمر كاملة من بعد ${batFull()}.`:'دابا عامرة.'} سؤال اليوم كيزيدك ${N(5)}.</p>`);
 }
 // الطريق: دوائر فزيگزاگ. نص الدائرة للدرس ونص للتمارين
 function section(k){
@@ -1561,7 +1582,7 @@ function section(k){
     const l=n.l,x=exId(l),h=sheet(`<div class="stk" style="color:var(--${s.c})">${P24(n.i,64)}<h2 style="color:var(--ink)">${n.t}</h2></div><div class="exr"><button class="${n.a?'':'go'}" id="n1">${n.a?`عاود الدرس · ${N(S.done[l.id]+' / 3')} ✓`:'بدا الدرس'}</button><button class="${n.a&&n.b<10?'go':''}" id="n2">${n.b>=10?`10 تمارين · ✓`:n.b?`كمل التمارين · ${N(n.b+' / 10')}`:'10 تمارين'}</button></div><p class="note" style="text-align:center">الدرس: ${N('+30 XP')} · التمارين: ${N('+60 XP')}</p>`);
     $('#n1').onclick=()=>{h.close();open_(l.id)};$('#n2').onclick=()=>{h.close();if(!window.ACADEMY?.needAccount(l.id))location.hash='ex-'+x}};
 }
-const PAGES={'s-1':()=>section(1),'s-2':()=>section(2),'s-3':()=>section(3),daily,'exam-1':exam,board,sim,words};
+const PAGES={'s-1':()=>section(1),'s-2':()=>section(2),'s-3':()=>section(3),daily,q:qday,'exam-1':exam,board,sim,words};
 // ---- الداكن والفاتح
 const THK='amzedge-theme',themeN=()=>document.documentElement.dataset.theme==='light'?'light':'dark',themeB=()=>{const b=$('#th'),l=themeN()==='light';b.innerHTML=l?MOON:SUN;b.setAttribute('aria-label',l?'الألوان الداكنة':'الألوان الفاتحة')};
 window.ACADEMY_THEME=t=>{t=t||(themeN()==='light'?'dark':'light');document.documentElement.dataset.theme=t;try{localStorage.setItem(THK,t)}catch{}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f7fd':'#0a1122';themeB();window.ACADEMY?.theme?.(t);return t};
@@ -1624,7 +1645,7 @@ function sim(){
     const a=how==='tp'?'وصل للهدف.':how==='sl'?(p.sl===p.e?'رجع لثمن الدخول.':'ضرب الـ SL.'):how==='day'?'سالا النهار، والصفقة تسدات.':'سديتيها بيدك.';
     msg=`<b class="${r.pl>=0?'b':'r'}">${N((r.R>=0?'+':'−')+num(Math.abs(r.R),1)+'R · '+sgn(r.pl))}</b> ${a}<p>${f.length?simSay(f[0],p,m):r.pl>=0?'صفقة نقية: سبب، SL معقول، ومخاطرة صغيرة.':'تبعتي القواعد وخسرتي. هادي صفقة صحيحة: كمل بنفس الطريقة.'}</p>`;if(Z.bal<SIM0*.1){Z.bal=SIM0;msg+=`<p>الحساب تحرق. فالواقع هادي هي النهاية. رجعناه ليك لـ ${usd(SIM0)}.</p>`}}
   function report(){const cu=Z.cur,T=cu.t,Dy=C.slice(64),hi=Math.max(...Dy.map(c=>c[1])),lo=Math.min(...Dy.map(c=>c[2])),mv=C.at(-1)[3]-C[64][0],R=T.reduce((a,x)=>a+x.R,0),pl=T.reduce((a,x)=>a+x.pl,0),fl=[...new Set(T.flatMap(x=>x.f))],cl=T.filter(x=>!x.f.length).length;
-    if(!cu.end){cu.end=1;Z.seen.push(cu.d);if(T.length){Z.n++;[[1,146],[5,147],[10,148],[20,149],[40,150]].forEach(([n,k])=>{if(Z.n>=n)S.done[k]=3})}save();xpTick();told()}
+    if(!cu.end){cu.end=1;Z.seen.push(cu.d);if(T.length){Z.n++;[[1,146],[5,147],[10,148],[20,149],[40,150]].forEach(([n,k])=>{if(Z.n>=n)S.done[k]=3})}save();if(T.length)dayDone();told()}
     const all=C.slice(63);el.innerHTML=topB('سالا النهار')+`<h1 class="exq" tabindex="-1" style="font-size:28px;font-weight:900">${m.n}، ${N(D.d.split('-').reverse().join(' / '))}</h1><p>${SKN[D.d]?SKN[D.d]+' ':''}الثمن تحرك ${N(dv(hi-lo))} ${m.u} من القمة للقاع، وسد ${Math.abs(mv)<(hi-lo)*.12?'تقريباً فين بدا':mv>0?'طالع':'هابط'}.</p>
     ${fig(sv(190,all.map((c,j)=>kn(8+(j+.5)*(344/all.length),344/all.length*.6,v=>12+(hi-v)/(hi-lo)*156,c)).join('')+T.map((x,j)=>{const X=8+(x.k0+.5)*(344/all.length),y=12+(hi-all[x.k0][3])/(hi-lo)*156;return `<circle cx="${X}" cy="${y}" r="10" fill="var(--ink)"/><text x="${X}" y="${y+5}" font-size="13" text-anchor="middle" fill="var(--bg)">${j+1}</text>`}).join('')),T.length?'الأرقام: فين دخلتي.':'')}
     <div class="out"><div><small>النتيجة ديال النهار</small><strong dir="ltr" class="${pl>0?'b':pl<0?'r':''}">${sgn(pl)}</strong></div><div><small>${T.length?'الانضباط':'صفقات'}</small><strong dir="ltr">${T.length?Math.round(cl/T.length*100)+'%':0}</strong></div></div>
@@ -1652,9 +1673,16 @@ function gloss(el,here,max=9){const used=new Set();let n=0;for(const p of $$('.t
   for(let t of T){while(n<max&&k<2){let best=null;WRE.forEach((r,i)=>{if(used.has(i))return;const m=r.exec(t.data);if(m){const a=m.index+m[1].length;if(!best||a<best.a||(a===best.a&&m[2].length>best.s.length))best={i,a,s:m[2]}}});if(!best)break;used.add(best.i);n++;k++;const mid=t.splitText(best.a),rest=mid.splitText(best.s.length),b=document.createElement('button');b.className='gl';b.dataset.w=best.i;b.textContent=best.s;mid.replaceWith(b);t=rest}}}
   $$('.gl',el).forEach(b=>b.onclick=()=>wordOpen(+b.dataset.w,here))}
 function words(){const el=$('#lesson'),nz=t=>t.toLowerCase().replace(/[أإآ]/g,'ا').replace(/^ال/,'');
-  el.innerHTML=topB('القاموس')+`<h1 class="exq" tabindex="-1" style="font-size:30px;font-weight:900">القاموس</h1><input id="wq" type="search" placeholder="قلب على كلمة" aria-label="قلب على كلمة" autocomplete="off"><ol class="wl"></ol>`;bindBack();$('.exq').focus({preventScroll:true});
+  el.innerHTML=topB('القاموس')+`<h1 class="exq" tabindex="-1" style="font-size:30px;font-weight:900">القاموس</h1><input id="wq" type="search" placeholder="قلب على كلمة" aria-label="قلب على كلمة" autocomplete="off"><button class="go" id="wt" style="width:100%;min-height:54px;margin:12px 0 4px">اختبر راسك: ${N(10)} كلمات</button><ol class="wl"></ol>`;bindBack();$('#wt').onclick=wordTest;$('.exq').focus({preventScroll:true});
   const draw=()=>{const q=nz($('#wq').value.trim()),L=WORDS.map((w,i)=>[w,i]).filter(([w])=>!q||nz(w[0]).includes(q)||w[1].toLowerCase().includes(q)||w[3].includes(q));$('.wl').innerHTML=L.map(([w,i])=>`<li><button data-w="${i}"><b>${w[0]}</b>${w[1]?`<small>${/[a-z]/i.test(w[1])?N(w[1]):w[1]}</small>`:''}<span>${w[3]}</span></button></li>`).join('')||'<li class="note">ما لقينا والو. جرب كلمة أخرى.</li>'};
   $('#wq').oninput=draw;$('.wl').onclick=e=>{const b=e.target.closest('[data-w]');if(b)wordOpen(+b.dataset.w)};draw()}
+
+// اختبار: 10 كلمات، وكل وحدة عندها 3 شروحات
+function wordTest(){const el=$('#lesson'),mix=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a},Q=mix(WORDS.map((_,i)=>i)).slice(0,10),R=[];
+  const top=()=>topB(N(`${R.length+1} / 10`),'القاموس')+`<div class="exb" aria-hidden="true">${Q.map((_,k)=>`<i class="${k<R.length?(R[k]?'w':'x'):k===R.length?'now':''}"></i>`).join('')}</div>`,back=()=>{$('#back').onclick=()=>words()};
+  const ask=()=>{if(batN()<=0)return batOut(el,['القاموس','words']);const i=Q[R.length],W=WORDS[i],o=mix(WORDS.map((_,k)=>k).filter(k=>k!==i&&WORDS[k][3]!==W[3])).slice(0,2);
+    askQ(el,{q:`شنو هي: <bdi>${W[0]}</bdi>؟`,a:[W[3],...o.map(k=>WORDS[k][3])],why:''},{top:top(),next:r=>{R.push(r?1:0);if(!r)batHit();$('#aft').innerHTML=`<button class="go" id="nx" style="width:100%;min-height:56px">${R.length<10?'الجاي':'شوف النتيجة'}</button>`;$('#nx').onclick=()=>R.length<10?ask():end()}});back()};
+  const end=()=>{const n=R.reduce((a,b)=>a+b,0),ok=n>=7;if(ok)dayDone();el.innerHTML=topB('النتيجة','القاموس')+`<h1 class="exq" tabindex="-1" style="font-size:32px;font-weight:900">${N(n+' / 10')}</h1><p>${ok?'مزيان. النهار تحسب فالعداد.':`خاصك ${N(7)} باش يتحسب النهار. عاود.`}</p>${R.includes(0)?`<h2 class="two1">راجع هادو</h2><ul class="ans">${Q.filter((_,k)=>!R[k]).map(i=>`<li><b>${WORDS[i][0]}</b><p>${WORDS[i][3]}</p></li>`).join('')}</ul>`:''}<div class="exr"><button class="${ok?'':'go'}" id="w1">10 كلمات أخرى</button><button id="w2">رجع للقاموس</button></div>`;back();$('#w1').onclick=wordTest;$('#w2').onclick=()=>words();scrollTo(0,0);$('.exq').focus({preventScroll:true})};ask()}
 // ---- صفحة الدرس
 let stop=null;
 function lesson(l){
@@ -1676,7 +1704,7 @@ function lesson(l){
     $('p',w).innerHTML=`<b class="${a===q.ok?'b':'r'}">${a===q.ok?'صح.':'لا.'}</b> ${q.why}`;right[i]=a===q.ok;if(a!==q.ok)batHit();
     if(--left===0)finish(right.filter(Boolean).length)};
   function finish(n){
-    const pass=n>=2,end=$('#end');if(pass){S.done[l.id]=Math.max(n,S.done[l.id]||0);save();told()}
+    const pass=n>=2,end=$('#end');if(pass){S.done[l.id]=Math.max(n,S.done[l.id]||0);save();dayDone();told()}
     const go=pass&&nx&&open1(nx);
     end.innerHTML=`<h2>${N(n+' / 3')} ${pass?(st?'· سالات ✓':'· سالا الدرس ✓'):'· خاصك 2 على الأقل'}</h2><p>${pass?(st?(go?`الجاية: ${nx.title}.`:'ساليتي الاستراتيجيات الخمسة. دابا ختار وحدة.'):fu?(go?`الجاي: ${nx.title}.`:'ساليتي دورة التحليل الأساسي. دابا طبقها مع الاستراتيجيات.'):go?(nx.id>40?(S.done[EXAM]?`ساليتي الدروس. دابا «التحليل الأساسي»، وكيبدا بـ: ${nx.title}.`:'ساليتي الدروس كاملين. باقي غير الامتحان، وتاخد الشهادة.'):`الدرس الجاي: ${nx.title}.`):nx?`الدرس الجاي «${nx.title}» قريب.`:'ساليتي المستوى 1، الأساسيات.'):'رجع للتجربة شوية، ومن بعد عاود الأسئلة.'}</p><div class="row">${pass&&l.id===10&&examOk()&&!S.done[EXAM]?'<button class="go" id="gx">الامتحان</button>':''}${go?'<button class="go" id="nx">'+(st?'الاستراتيجية الجاية':'الدرس الجاي')+'</button>':pass&&fu?'<button class="go" id="gs">الاستراتيجيات</button>':''}${pass&&l.links?l.links.map(a=>`<a class="link" href="${a[1]}" target="_blank" rel="noopener">${a[0]}</a>`).join(''):''}${pass?'':'<button class="go" id="tt">رجع للتجربة</button>'}${pass?'<button id="ge">دير 10 تمارين</button>':''}<button id="again">عاود الأسئلة</button><button id="hm">الطريق</button></div>`;
     end.hidden=false;if($('#gx'))$('#gx').onclick=()=>{location.hash='exam-1'};if(go)$('#nx').onclick=()=>open_(nx.id);if($('#gs'))$('#gs').onclick=()=>open_(191);if(!pass)$('#tt').onclick=()=>$('#toy').scrollIntoView();
