@@ -218,7 +218,8 @@ function chip(){let b=document.querySelector('#acct');if(!b){const h=document.qu
   b.innerHTML='<button type="button" style="min-height:44px;padding:4px 16px;border-radius:12px;font:700 16px/1.4 Cairo,Tahoma,sans-serif;color:#f2f5ff;background:#131d35;border:1px solid #2b3859;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></button>';
   const z=document.querySelector('#reset');if(z)z.hidden=ready();const t=b.firstChild;t.textContent=me?(me.name||'حسابي'):'دخل لحسابك';t.setAttribute('aria-label',me?'حسابي':'دخل لحسابك');t.onclick=()=>{after=null;if(me)account();else{S.mode='in';form()}}}
 window.ACADEMY={
-  needAccount(id){id=+id||FREE+1;if(ready()||id<=FREE)return false;after=id;if(me)account();else{S.mode='new';form()}return true},
+  needAccount(id){id=+id||FREE+1;if(ready()||id<=FREE||id===41||id===191)return false;       // أول درس فكل قسم بلا حساب
+    after=id;if(me)account();else{S.mode='new';form()}return true},
   progress(d){last=me?{...last,...clean(d||{})}:clean(d||{});if(me)push()},
   signed:ready,open(){if(me)account();else{S.mode='new';form()}}};
 let seen='';const watch=()=>setTimeout(()=>{const s=JSON.stringify(clean(local()));if(s!==seen){seen=s;if(ready())push()}},300);
