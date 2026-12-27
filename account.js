@@ -227,9 +227,9 @@ function terms(back){paint(`<h1>شروط الاستعمال</h1>
   <h2>إلا بغيتي تمسح كلشي</h2><p>دخل لـ "حسابي" وورك على "مسح الحساب ديالي". للأسئلة: ${N('@AmzEdgeSupport')} فـ Telegram.</p><button class="go" id="bk" style="margin-top:26px">رجع</button>`);$('#bk').onclick=()=>back()}
 
 /* ---- الزر الفوق والربط مع الصفحة ---- */
-function chip(){let b=document.querySelector('#acct');if(!b){const h=document.querySelector('#home');if(!h)return;b=document.createElement('div');b.id='acct';h.prepend(b)}b.style.marginBottom='14px';
-  b.innerHTML='<button type="button" style="min-height:44px;padding:4px 16px;border-radius:12px;font:700 16px/1.4 Cairo,Tahoma,sans-serif;color:var(--ink,#f2f5ff);background:var(--up,#131d35);border:1px solid var(--line,#2b3859);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></button>';
-  const z=document.querySelector('#reset');if(z)z.hidden=ready();const t=b.firstChild;t.textContent=me?(me.name||'حسابي'):'دخل لحسابك';t.setAttribute('aria-label',me?'حسابي':'دخل لحسابك');t.onclick=()=>{after=null;if(me)account();else{S.mode='in';form()}}}
+function chip(){let b=document.querySelector('#acct');if(!b){const h=document.querySelector('#home');if(!h)return;b=document.createElement('div');b.id='acct';h.prepend(b)}
+  b.innerHTML='<button type="button" style="display:grid;place-items:center;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font:900 19px/1 Cairo,Tahoma,sans-serif;color:var(--ink,#f2f5ff);background:var(--up,#131d35);border:1px solid var(--line,#2b3859);cursor:pointer"></button>';
+  const t=b.firstChild;if(me?.name)t.textContent=[...me.name.trim()][0].toUpperCase();else t.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.800"/><path d="M4.500 20c.6-4 3.500-6 7.500-6s6.900 2 7.500 6"/></svg>';t.setAttribute('aria-label',me?'حسابي':'دخل لحسابك');t.onclick=()=>{after=null;if(me)account();else{S.mode='in';form()}}}
 window.ACADEMY={
   needAccount(id){id=+id||FREE+1;if(ready()||id<=FREE||id===41||id===191)return false;       // أول درس فكل قسم بلا حساب
     after=id;if(me)account();else{S.mode='new';form()}return true},
