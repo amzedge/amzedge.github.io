@@ -154,15 +154,14 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 
 .out+.ans>li:first-child{border-top:0}
 
-.hub.fogs{margin-top:22px}.fogs button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:calc(1 - var(--k)*.13)}
-.fogs button:focus-visible{outline:3px solid var(--win);outline-offset:6px;border-radius:24px}
-.fogs i,.fogb i{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;width:104px;height:104px;border-radius:28px;background:radial-gradient(circle at 50% 30%,#26345c,#0c1428 75%);border:1px solid #2b3859;box-shadow:0 6px 0 #070d1c;font-style:normal;margin-bottom:12px}
-.fogs i svg,.fogb i svg{width:54px;height:54px;color:#8ea6dc;filter:blur(5px);opacity:.75}.fogb i svg{filter:blur(1.5px);opacity:1}
-.fogs u,.fogb u{position:absolute;inset:-30%;z-index:1;text-decoration:none;background:radial-gradient(closest-side at 30% 62%,rgba(196,210,240,.42),transparent),radial-gradient(closest-side at 66% 40%,rgba(150,172,220,.34),transparent),radial-gradient(closest-side at 78% 74%,rgba(210,222,246,.36),transparent);animation:fog 9s ease-in-out infinite alternate;animation-delay:calc(var(--k,0)*-2.3s)}
-.fogs u+u,.fogb u+u{transform:scaleX(-1);animation-name:fog2;animation-duration:13s;opacity:.8}
-.fogs b{font-size:20px;font-weight:900;letter-spacing:2px;color:var(--soft)}.fogs small{color:var(--soft)}
+.hub.fogs{margin-top:22px}.fogs div{display:flex;flex-direction:column;align-items:center}
+.fogs i{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;width:104px;height:104px;border-radius:28px;background:radial-gradient(circle at 50% 30%,#26345c,#0c1428 75%);border:1px solid #2b3859;box-shadow:0 6px 0 #070d1c;font-style:normal;margin-bottom:12px}
+.fogs i svg{width:54px;height:54px;color:#8ea6dc;filter:blur(5px);opacity:.75}
+.fogs u{position:absolute;inset:-30%;z-index:1;text-decoration:none;background:radial-gradient(closest-side at 30% 62%,rgba(196,210,240,.42),transparent),radial-gradient(closest-side at 66% 40%,rgba(150,172,220,.34),transparent),radial-gradient(closest-side at 78% 74%,rgba(210,222,246,.36),transparent);animation:fog 9s ease-in-out infinite alternate;animation-delay:calc(var(--k,0)*-2.3s)}
+.fogs u+u{transform:scaleX(-1);animation-name:fog2;animation-duration:13s;opacity:.8}
+.fogs b{font-size:16px;font-weight:700;color:var(--soft)}
 @keyframes fog{from{transform:translate(-14%,4%)}to{transform:translate(14%,-5%)}}@keyframes fog2{from{transform:scaleX(-1) translate(-16%,-6%)}to{transform:scaleX(-1) translate(12%,7%)}}
-@media(prefers-reduced-motion:reduce){.fogs u,.fogb u{animation:none}}
+@media(prefers-reduced-motion:reduce){.fogs u{animation:none}}
 </style>
 <script>
 {
@@ -1556,7 +1555,7 @@ const nextUp=()=>{for(const s of SEC){const l=s.L.find(l=>S.done[l.id]==null&&op
 // لوحة من لتحت: للدروس وللقاموس
 function sheet(h){const p=document.activeElement,b=document.createElement('div');b.id='sheet';b.innerHTML=`<div class="bd"></div><div class="sh_" role="dialog" aria-modal="true" tabindex="-1"><button class="quiet x" aria-label="سد">✕</button>${h}</div>`;$('#sheet')?.remove();document.body.append(b);
   const d=$('.sh_',b),close=()=>{b.remove();removeEventListener('hashchange',close);if(p?.isConnected)p.focus({preventScroll:true})};$('.bd',b).onclick=$('.x',b).onclick=close;b.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const f=$$('button,a',d);if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}};addEventListener('hashchange',close);d.focus({preventScroll:true});return{el:d,close}}
-const SOON=['<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.5H4.500V7A3.200 3.200 0 0 0 8 10M16 5.500h3.500V7A3.200 3.200 0 0 1 16 10M12 13v4M8 20h8M9.500 17h5" fill="currentColor"/>','<circle cx="8.500" cy="8.500" r="3" fill="currentColor"/><circle cx="16.500" cy="9.500" r="2.400" fill="currentColor"/><path d="M2.500 19c.4-3.600 2.900-5.500 6-5.500s5.600 1.900 6 5.500zM15.500 13.800c3-.4 5.300 1.400 5.800 5.200h-4.300" fill="currentColor"/>','<path d="M13 2.500 5 13.500h6l-1 8 8.500-12h-6z" fill="currentColor"/>','<path d="m12 3 2.700 5.700 6.200.8-4.500 4.300 1.100 6.200-5.500-3-5.500 3 1.100-6.200L3.100 9.500l6.200-.8z" fill="currentColor"/>'];
+const SOON=['<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.5H4.500V7A3.200 3.200 0 0 0 8 10M16 5.500h3.500V7A3.200 3.200 0 0 1 16 10M12 13v4M8 20h8M9.500 17h5" fill="currentColor"/>','<circle cx="8.500" cy="8.500" r="3" fill="currentColor"/><circle cx="16.500" cy="9.500" r="2.400" fill="currentColor"/><path d="M2.500 19c.4-3.600 2.900-5.500 6-5.500s5.600 1.900 6 5.500zM15.500 13.800c3-.4 5.300 1.400 5.800 5.200h-4.300" fill="currentColor"/>'];
 function home(){
   const n=nextUp(),fresh=!Object.keys(S.done).length,q=TODAY();
   const T=[...SEC.map(s=>[`s-${s.k}`,ICO[s.i],s.t,`${N(secN(s)+' / '+s.L.length)}`,s.c,s.on]),['sim',ICO.sim,'تداول بلا فلوس',S.sim?.n?`${daysAr(S.sim.n)}`:'نهارات حقيقية','lose'],['exam-1',ICO.exam,'الامتحان والشهادة',S.done[EXAM]?'✓ نجحتي':examOk()?'محلول':'من بعد الدروس','gold2','ongold'],['words',ICO.words,'القاموس',`${N(WORDS.length)} كلمة`,'win']];
@@ -1564,8 +1563,7 @@ function home(){
   <a class="dc" href="#daily"><span class="dt">${FLAME(40,q!=null)}<span><b>${q!=null?'اليوم تحسب ✓':streakN()?'خلي العداد شاعل':'بدا العداد ديالك'}</b><small>${q!=null?`${daysAr(streakN())}. رجع غدا.`:'دوز درس ولا تمارين باش يتحسب اليوم'}</small></span></span>${weekH()}</a>
   ${n?`<button class="go" id="start"><small>${fresh?'بدا من هنا':n.t}</small>${n.n}</button>`:''}
   <div class="hub">${T.map(([h,i,t,s,c,on='bg'])=>`<a href="#${h}" style="--c:var(--${c});--on:var(--${on})"><i>${P24(i)}</i><b>${t}</b><small>${s}</small></a>`).join('')}</div>
-  <div class="hub fogs" role="group" aria-label="قريباً">${SOON.map((d,k)=>`<button style="--k:${k}" aria-label="قريباً"><i>${P24(d)}<u></u><u></u></i><b>؟؟؟</b><small>قريباً</small></button>`).join('')}</div>`;
-  $('.fogs').onclick=e=>{if(!e.target.closest('button'))return;const h=sheet(`<div class="stk fogb"><i>${P24('<path d="M9 9.2a3.2 3.2 0 1 1 4.8 2.8c-1.2.7-1.8 1.4-1.8 2.7"/><circle cx="12" cy="18.200" r="1" fill="currentColor"/>')}<u></u><u></u></i><h2>شي حاجة كتتصاوب</h2></div><p style="text-align:center">مازال ما نقدروش نقولو شنو هي. كمل دروسك، وغادي تلقاها هنا نهار تحل.</p><div class="exr"><button class="go">واخا</button></div>`);$('.go',h.el).onclick=h.close};
+  <div class="hub fogs">${SOON.map((d,k)=>`<div style="--k:${k}"><i aria-hidden="true">${P24(d)}<u></u><u></u></i><b>قريباً</b></div>`).join('')}</div>`;
   if(n)$('#start').onclick=n.go;$('#bt').onclick=()=>sheet(`<div class="stk">${BATI(batN(),96)}<h2>${N(batN()+' / '+BATM)}</h2></div><p style="text-align:center">كل غلطة فالتمارين ولا فأسئلة الدرس كتنقص شرطة. ${batN()<BATM?`كتعمر كاملة من بعد ${batFull()}.`:'دابا عامرة.'} سؤال اليوم كيزيدك ${N(5)}.</p>`);
 }
 // الطريق: دوائر فزيگزاگ. نص الدائرة للدرس ونص للتمارين
