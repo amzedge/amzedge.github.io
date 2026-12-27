@@ -24,7 +24,7 @@
 @font-face{font-family:Cairo;font-weight:900;font-display:swap;src:url(fonts/cairo-latin-900.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2012-206F,U+20AC,U+2122}
 </style>
 <script>window.ACADEMY_FONTS=1</script>
-<script src="account.js?v=bd0b335c"></script>
+<script src="account.js?v=641838a9"></script>
 
 <script>try{if(localStorage.getItem('amzedge-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <style>
@@ -1432,7 +1432,6 @@ const xpAll=()=>Object.entries(S.done).reduce((s,[k,v])=>s+xpFor(+k,v),0)+Object
 const TIER=[['برونز',0,0,'#c98a55','#8a5630'],['فضة',200,3,'#c3cede','#7d8ba6'],['ذهب',700,7,'#f2c14b','#a87a12'],['بلاتين',1400,14,'#74ded3','#1f8f86'],['ألماس',2100,30,'#8ab4ff','#3a63c8']];
 const tierI=(x=xpAll(),b=bestN())=>{let k=0;TIER.forEach((t,i)=>{if(x>=t[1]&&b>=t[2])k=i});return k};
 const MEDAL=(k,z=28)=>IC(`<path d="M12 1.6 21 6.8v10.400L12 22.4 3 17.200V6.800z" fill="${TIER[k][3]}" stroke="${TIER[k][4]}" stroke-width="1.6" stroke-linejoin="round"/><path d="m12 6.6 1.6 3.5 3.8.4-2.8 2.6.8 3.700L12 14.900l-3.4 1.9.8-3.7-2.8-2.6 3.8-.4z" fill="${TIER[k][4]}"/>`,z);
-const tierNext=()=>{const k=tierI(),t=TIER[k+1];if(!t)return 'وصلتي لأعلى ميدالية.';const x=Math.max(0,t[1]-xpAll()),d=Math.max(0,t[2]-bestN());return `باش توصل لـ ${t[0]}: ${[x?N(num(x)+' XP'):'',d?`عداد ديال ${daysAr(t[2])}`:''].filter(Boolean).join(' و')}`};
 // البطارية: 30، كل غلطة وحدة، وكتزيد وحدة كل 20 دقيقة (كاملة فـ 10 سوايع)
 const BATM=30,BATT=20*6e4,batN=()=>{const b=S.bat;if(!b)return BATM;const g=Math.floor((Date.now()-b.t)/BATT);if(g>0){b.n+=g;b.t+=g*BATT}if(b.n>=BATM){S.bat=null;return BATM}return Math.max(0,b.n)};
 const batHit=()=>{const n=batN();if(!S.bat)S.bat={n:BATM,t:Date.now()};S.bat.n=Math.max(0,n-1);save();batDraw()},batAdd=k=>{batN();if(S.bat){S.bat.n+=k;batN();save();batDraw()}};
@@ -1447,7 +1446,7 @@ const weekH=()=>`<div class="wk" role="img" aria-label="هاد السيمانة:
 let xpT;const toast=t=>{let b=$('#toast');if(!b){b=document.createElement('div');b.id='toast';b.setAttribute('role','status');document.body.append(b)}b.innerHTML=t;b.className='on';clearTimeout(xpT);xpT=setTimeout(()=>{b.className=''},2600)};
 const xpTick=quiet=>{const x=xpAll(),d=x-(S.xp??x),k=tierI(),up=S.tier!=null&&k>S.tier;S.xp=x;S.tier=k;save();if(!quiet&&d>0)toast(`${up?MEDAL(k,26):BOLT(20)} ${N('+'+d+' XP')}${up?` · وصلتي لـ ${TIER[k][0]}`:''}`)};
 window.ACADEMY_DAYS=d=>{for(const[k,v]of Object.entries(d||{}))if(/^20\d\d-\d\d-\d\d$/.test(k)&&S.days[k]==null)S.days[k]=v?1:0;xpTick(true);if(!$('#home').hidden)home()};
-window.ACADEMY_STATS=()=>({streak:streakN(),best:bestN(),today:TODAY()!=null,xp:xpAll(),tier:TIER[tierI()][0],medal:MEDAL(tierI(),64),next:tierNext(),bat:batN(),batI:BATI(batN(),34),full:batFull(),week:weekH(),flame:FLAME(26,streakN()>0),bolt:BOLT(24)});
+window.ACADEMY_STATS=()=>({streak:streakN(),best:bestN(),today:TODAY()!=null,xp:xpAll(),tier:TIER[tierI()][0],medal:MEDAL(tierI(),64),bat:batN(),batI:BATI(batN(),34),full:batFull(),week:weekH(),flame:FLAME(26,streakN()>0),bolt:BOLT(24)});
 // ---- سؤال واحد: كيخدم للتحدي (كيصحح نيشان) وللامتحان (بلا تصحيح)
 function askQ(el,q,{top,ord,exam,nextT='الجاي',next}){
   const T=q.p?(typeof q.p==='function'?q.p():q.p.map(k=>one(k))):q.a,ok=q.ok??0;if(T&&!ord){ord=T.map((_,k)=>k);if(!q.s)for(let k=ord.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[ord[k],ord[j]]=[ord[j],ord[k]]}}
@@ -1504,7 +1503,7 @@ async function board(){
   const el=$('#lesson'),sg=window.ACADEMY?.signed?.(),x=xpAll();let wk=S.bw??1;
   el.innerHTML=topB('الترتيب')+`<h1 class="exq" tabindex="-1" style="font-size:30px;font-weight:900">الترتيب</h1>
   <div class="pills big"><span>${FLAME(24,streakN()>0)}<b>${N(streakN())}</b><small>نهارات</small></span><span>${BOLT(24)}<b>${N(num(x))}</b><small>XP</small></span><span>${CUP(24)}<b id="mp">-</b><small>البلاصة</small></span></div>
-  <div class="md">${MEDAL(tierI(),58)}<p><b>${TIER[tierI()][0]}</b><small>${tierNext()}</small></p></div>
+  <div class="md">${MEDAL(tierI(),58)}<p><b>${TIER[tierI()][0]}</b></p></div>
   ${sg?`<div class="seg two" role="group" aria-label="المدة"><button data-w="1">هاد السيمانة</button><button data-w="0">من الأول</button></div><div id="bl" aria-live="polite"><p class="note">كنجيبو الترتيب...</p></div>`:`<p style="margin-top:16px">تسجل باش تدخل للترتيب وتشوف فين واصلين الناس. ما كيبان من السمية ديالك غير الحروف اللولين.</p><button class="go" id="bs" style="width:100%;min-height:56px;margin-top:14px">صاوب حسابك</button>`}
   <h2 class="two1">كيفاش كتجمع الـ XP</h2>${tbl(['شنو درتي','XP'],[['تحدي اليوم',N('5 - 10')],['درس',N('20 - 30')],['سلسلة ديال 10 تمارين',N('40 - 60')],['نهارات فـ «تداول بلا فلوس»',N('20 - 100')],['الامتحان',N('100')]],'الرقم الكبير ملي كتجاوب صحيح على كلشي.')}`;bindBack();$('.exq').focus({preventScroll:true});
   if(!sg){$('#bs').onclick=()=>window.ACADEMY?.open();return}
