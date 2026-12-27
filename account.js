@@ -219,7 +219,7 @@ async function account(msg=''){if(!me)return form();if(!me.name)return enter().c
 function terms(back){paint(`<h1>شروط الاستعمال</h1>
   <h2>شنو هادشي</h2><p>دروس فابور باش تفهم التداول. ماشي نصيحة مالية، وما كنضمنو حتى ربح. التداول فيه خسارة، وتقدر تخسر فلوسك كاملة. أي صفقة ديرها، القرار ديالك نتا.</p>
   <h2>شكون يقدر يتسجل</h2><p>اللي عندو 18 عام ولا كثر.</p>
-  <h2>شنو كنخبيو</h2><p>السمية، الإيميل، الدروس والامتحان، النهارات ديال التحدي، والشهادات. وإلا ربطتي Telegram، كنخبيو حتى الرقم ديال الحساب ديالك فيه (ID). هادشي كيتخزن عند Supabase فإيرلندا (أوروبا). ما كنبيعو المعلومات ديالك لحتى واحد.</p>
+  <h2>شنو كنخبيو</h2><p>السمية، الإيميل، الدروس والامتحان، النهارات ديال العداد، والشهادات. وإلا ربطتي Telegram، كنخبيو حتى الرقم ديال الحساب ديالك فيه (ID). هادشي كيتخزن عند Supabase فإيرلندا (أوروبا). ما كنبيعو المعلومات ديالك لحتى واحد. وكنحسبو شحال من زيارة كل نهار، بالعدد فقط.</p>
   <h2>علاش كنستعملو الإيميل</h2><p>باش تدخل للحساب، وباش نقدرو نصيفطو ليك الشهادة. الدروس الجداد والعروض كيوصلوك غير إلا وافقتي عليهم، وتقدر تحبسهم من "حسابي".</p>
   <h2>الترتيب</h2><p>كيبانو فيه غير أول حروف من السمية، XP، العداد، وشحال من درس. تقدر تخبي راسك من "حسابي".</p>
   <h2>التذكير</h2><p>إلا ربطتي Telegram، كيوصلك ميساج واحد فالنهار. تقدر تحبسو من "حسابي" ولا من البوت.</p>
@@ -237,6 +237,8 @@ window.ACADEMY={
   days(){if(me)push()},board:w=>rpc('board',{p_week:w}),theme:t=>host.toggleAttribute('data-light',t==='light'),
   signed:ready,open(){if(me)account();else{S.mode='new';form()}}};
 let seen='';const watch=()=>setTimeout(()=>{const s=JSON.stringify(clean(local()));if(s!==seen){seen=s;if(ready())push()}},300);
-const start=()=>{chip();host.toggleAttribute('data-light',document.documentElement.dataset.theme==='light');seen=JSON.stringify(clean(local()));addEventListener('click',watch);scan();addEventListener('hashchange',scan);if(me)sync().catch(()=>{});addEventListener('storage',e=>{if(e.key===MY_KEY){try{me=JSON.parse(e.newValue)}catch{me=null}chip()}})};
+// عدد الزوار: مرة فالنهار لكل تليفون، رقم فقط بلا أي معلومة
+const seenDay=()=>{try{const k='amzedge-seen',d=new Date().toISOString().slice(0,10),o=localStorage.getItem(k);if(o!==d){localStorage.setItem(k,d);http('POST','/rest/v1/rpc/visit',{p_new:!o}).catch(()=>{})}}catch{}};
+const start=()=>{chip();seenDay();host.toggleAttribute('data-light',document.documentElement.dataset.theme==='light');seen=JSON.stringify(clean(local()));addEventListener('click',watch);scan();addEventListener('hashchange',scan);if(me)sync().catch(()=>{});addEventListener('storage',e=>{if(e.key===MY_KEY){try{me=JSON.parse(e.newValue)}catch{me=null}chip()}})};
 document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start();
 })();
