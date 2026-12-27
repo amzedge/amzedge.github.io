@@ -24,7 +24,7 @@
 @font-face{font-family:Cairo;font-weight:900;font-display:swap;src:url(fonts/cairo-latin-900.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2012-206F,U+20AC,U+2122}
 </style>
 <script>window.ACADEMY_FONTS=1</script>
-<script src="account.js?v=47c4e63e"></script>
+<script src="account.js?v=2be0e4be"></script>
 
 <style>
 /* one dark palette on purpose, in both themes */
@@ -66,6 +66,7 @@ footer{padding-block:28px 36px;color:var(--soft);font-size:14px}
 <button class="go" id="start">بدا</button>
 <button id="lvl"></button>
 <h2 class="two1">الدروس</h2><ol id="list" class="list"></ol>
+<h2 class="two1">التحليل الأساسي</h2><p class="sub" id="funn"></p><ol id="funl" class="list"></ol>
 <h2 class="two1">الاستراتيجيات</h2><p class="sub" id="strn"></p><ol id="strl" class="list"></ol>
 <h2 class="two1">التمارين</h2><p class="sub">10 تمارين على كل درس. جاوب، وشوف علاش.</p><ol id="exl" class="list"></ol>
 <button class="quiet" id="reset">عاود من الأول</button>
@@ -123,6 +124,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 .exn{margin-top:16px}.exn label{font-weight:700}.exn>div{display:flex;align-items:center;gap:10px;margin-top:6px}.exn input{flex:1;height:56px;font:900 24px Cairo,Tahoma,sans-serif;color:var(--ink);background:var(--up);border:1px solid #46557f;border-radius:12px;padding:0 14px;text-align:left}.exn input:focus-visible{outline:3px solid #fff;outline-offset:2px}.exn button{min-height:56px;min-width:92px}.exn [disabled]{opacity:1}
 .why{margin-top:16px;scroll-margin:12px}.why .go{width:100%;min-height:54px;margin-top:16px}.exa.pics.p4{grid-template-columns:repeat(4,1fr)}.tl{margin:14px 0 0;padding-inline-start:1.2em}.tl li{margin-block:8px}
 .lad{direction:ltr;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end;margin:20px 0 18px}.lad i{height:var(--h);border-radius:6px 6px 0 0;border:2px solid #4a5a85;display:flex;align-items:flex-end;justify-content:center;font-style:normal;color:var(--soft)}.lad .w{background:var(--win);border-color:var(--win);color:#06101f}.lad .now{border-color:var(--ink);background:var(--ink);color:#0a1122}
+.ev{background:#0d1730;border-radius:12px;padding:4px 14px}.ev>div{padding:12px 0}.ev>div+div{border-top:1px solid var(--line)}.ev p{display:flex;align-items:center;gap:10px;font-size:15px}.ev p span{flex:1;font-weight:700}.ev p bdi{color:var(--soft)}.ev i{direction:ltr;display:flex;gap:4px;flex:none}.ev u{width:9px;height:9px;border-radius:50%;background:#33426b}.ev u.on{background:#f2c14b}.ev .evk{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#0a1122;text-align:center;line-height:26px;flex:none}.ev dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0}.ev dt{font-size:14px;color:var(--soft);line-height:1.5}.ev dd{margin:0;font-size:20px;font-weight:900;line-height:1.4}.ev .ac dd{color:var(--win)}
 .ans{list-style:none;margin:12px 0 0;padding:0}.ans li{padding:12px 0;border-top:1px solid var(--line)}.ans p{margin-top:4px}.ans button{margin-top:10px;min-height:46px;width:100%}
 .rules{margin:10px 0 0;padding-inline-start:1.5em}.rules li{margin-block:10px;padding-inline-start:4px}.rules li::marker{color:var(--win);font-weight:900}.sh{font-size:20px;font-weight:900;margin-top:26px!important}.text .tl{margin-top:8px}
 .wbtn{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:6px}.wbtn button{min-height:54px}
@@ -590,22 +592,25 @@ $('#lvl').innerHTML=S.test?.v===2?'كمل اختبار المستوى':S.place?.
     return `<i style="--t:${t}%;--b:${100-t-h}%;--h:${t-5}%;--l:${94-t-h}%;--c:${c};--f:${d?'var(--win)':'var(--bg)'}"><b>${l.id}</b></i>`}).join('');
   $('#list').innerHTML=LESSONS.map(l=>{const d=S.done[l.id],o=isOpen(l);
     return `<li><button data-id="${l.id}" class="${o?'open':''}" ${o?'':'disabled'}><span class="k">${l.id}</span><span class="t">${l.title}</span><span class="s">${d!=null?`✓ سالا · ${N(d+'/3')}`:o?(S.place?.ok.includes(l.id)?'فايتو':'محلول'):l.ready?'مسدود':'قريب'}</span></button></li>`}).join('');
+  $('#funn').textContent=funOpen()?'Fundamental: علاش كيتحرك الثمن، وشنو تدير نهار الخبر.':'كيتحل من بعد الدرس 10.';
+  $('#funl').innerHTML=FUN.map(l=>{const o=funOpen(),d=S.done[l.id];return `<li><button data-id="${l.id}" class="${o?'open':''}" ${o?'':'disabled'}><span class="k">${l.n}</span><span class="t">${l.title}</span><span class="s">${d!=null?`✓ سالا · ${N(d+'/3')}`:o?'محلول':'مسدود'}</span></button></li>`}).join('');
   $('#strn').textContent=strOpen()?'5 طرق معروفة: فين تدخل، فين الـ SL، وفوقاش ما تدخلش.':'كيتحلو من بعد الدرس 7. خاصك تعرف الـ SL والمخاطرة هوما اللولين.';
   $('#strl').innerHTML=STR.map(l=>{const o=strOpen(),d=S.done[l.id];return `<li><button data-id="${l.id}" class="${o?'open':''}" ${o?'':'disabled'}><span class="k">${l.n}</span><span class="t">${l.title}</span><span class="s">${d!=null?`✓ سالا · ${N(d+'/3')}`:o?'محلول':'مسدود'}</span></button></li>`}).join('');
-  $('#exl').innerHTML=[...LESSONS,...STR].map(l=>{const st=l.id>190,n=st?l.id-95:l.id,o=st?strOpen():isOpen(l),k=S.ex[n]?exN(n):0,d=S.done[100+n];
-    return `<li><button data-id="${n}" class="${o?'open':''}" ${o?'':'disabled'}><span class="k">${st?'س'+l.n:l.id}</span><span class="t">${l.title}</span><span class="s">${k?`${k===10||d?'✓ ':''}${N(k+' / 10')}`:d?'✓ سالات':o?'بدا':'مسدود'}</span></button></li>`}).join('');
-  $('#start').textContent=LESSONS.every(l=>S.done[l.id]!=null)?'عاود الدروس':LESSONS.some(l=>S.done[l.id]!=null)?'كمل':'بدا';$('#start').onclick=()=>open_(next.id);
+  $('#exl').innerHTML=[...LESSONS,...FUN,...STR].map(l=>{const st=l.id>190,n=st?l.id-95:l.id,o=open1(l),k=S.ex[n]?exN(n):0,d=S.done[100+n];
+    return `<li><button data-id="${n}" class="${o?'open':''}" ${o?'':'disabled'}><span class="k">${st?'س'+l.n:l.id>40?'ف'+l.n:l.id}</span><span class="t">${l.title}</span><span class="s">${k?`${k===10||d?'✓ ':''}${N(k+' / 10')}`:d?'✓ سالات':o?'بدا':'مسدود'}</span></button></li>`}).join('');
+  const all=LESSONS.every(l=>S.done[l.id]!=null),nf=all&&FUN.find(l=>S.done[l.id]==null);
+  $('#start').textContent=nf?'كمل: التحليل الأساسي':all?'عاود الدروس':LESSONS.some(l=>S.done[l.id]!=null)?'كمل':'بدا';$('#start').onclick=()=>open_((nf||next).id);
 }
 // ---- الربط مع الحساب (window.ACADEMY كيجي من برا، وبلا بيه كلشي كيخدم عادي)
-const open_=id=>{id=+id;if(window.ACADEMY?.needAccount(id))return;location.hash=id>190?'str-'+(id-190):'lesson-'+id};
+const open_=id=>{id=+id;if(window.ACADEMY?.needAccount(id))return;location.hash=hash_(id)};
 const told=()=>window.ACADEMY?.progress({...S.done});
 window.ACADEMY_LOAD=done=>{                                  // كتزيد وما كتمسح والو: كتبقى أحسن نتيجة
   for(const l of LESSONS){const v=Number(done?.[l.id]);if(v===2||v===3)S.done[l.id]=Math.max(v,S.done[l.id]||0);const x=Number(done?.[100+l.id]);if(x===2||x===3)S.done[100+l.id]=Math.max(x,S.done[100+l.id]||0)}
   for(let k=151;k<=182;k++)if(Number(done?.[k])===3)S.done[k]=3;
-  for(let k=191;k<=200;k++){const v=Number(done?.[k]);if(v===2||v===3)S.done[k]=Math.max(v,S.done[k]||0)}
+  for(const k of[...Array(10).keys()].flatMap(i=>i<5?[41+i,141+i,191+i]:[191+i])){const v=Number(done?.[k]);if(v===2||v===3)S.done[k]=Math.max(v,S.done[k]||0)}
   save();home();if(($('#lesson').hidden&&location.hash)||(location.hash==='#test'&&!S.test))route()};
 $('#exl').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled&&!window.ACADEMY?.needAccount(+b.dataset.id>95?+b.dataset.id+95:+b.dataset.id))location.hash='ex-'+b.dataset.id};
-$('#strl').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)open_(b.dataset.id)};
+$('#funl').onclick=$('#strl').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)open_(b.dataset.id)};
 $('#list').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)open_(b.dataset.id)};
 let arm;$('#reset').onclick=e=>{const b=e.currentTarget;
   if(!arm){b.textContent='متأكد؟ ورك مرة أخرى باش يتمسح فين وصلتي';arm=setTimeout(()=>{arm=0;b.textContent='عاود من الأول'},4000);return}
@@ -634,6 +639,53 @@ const watch=(ch,f)=>{const ro=new ResizeObserver(f);ro.observe(ch);return()=>ro.
 const HD=(id,t)=>`<div id="${id}" class="sl" role="slider" tabindex="0" aria-label="${t}" aria-orientation="vertical"><span dir="ltr"></span></div>`;
 const LI=a=>a.map(([t,f])=>`<li><span>${t}</span>${N(f)}</li>`).join('');
 const TOYS={
+sup(box){
+  const s={f:12,a:15},o=S.toy.sup;if(o&&o.f>=0&&o.f<=20&&o.a>=0&&o.a<=20)Object.assign(s,o);const v=i=>((20+i)/10).toFixed(1)+'%';
+  box.innerHTML=`<h2>بدل الأرقام وشوف المفاجأة</h2><p class="note" style="margin-top:4px">التضخم الأمريكي، والذهب من بعدو.</p><div id="tg"></div><div class="out" aria-live="polite"><div><small>المفاجأة</small><strong id="sd" dir="ltr"></strong></div><div><small>الذهب غالباً</small><strong id="sg"></strong></div></div><p id="warn" aria-live="polite"></p>${row('fc','المتوقع',20)}${row('ac','الحقيقي',20)}<p class="note">مثال مبسط. نهار حقيقي يقدر يدير العكس، بحال 10 يونيو 2022.</p>`;
+  function draw(){const d=s.a-s.f,m=d?-Math.sign(d)*Math.min(26,6+Math.abs(d)*2.2):0,A=mk(3640,[3641,3639.5,3640.5,3639.8,3640.4],.6),B=d?mk(3640.4,[3640.4+m,3640.4+m*1.12,3640.4+m*1.05,3640.4+m*1.18],Math.min(1.6,.6+Math.abs(m)/20)):mk(3640.4,[3641,3639.8,3640.6,3640],.7);
+    $('#tg',box).innerHTML=fig(sv(200,cbox(8,14,344,172,{c:[...A,...B],n:9,lo:3606,hi:3675,t:[{i:5,y:d>0?3641.5:3639,t:'الخبر',d:d>0?-16:26,k:SO}]})));
+    $('#sd',box).textContent=(d>0?'+':d<0?'−':'')+(Math.abs(d)/10).toFixed(1)+'%';$('#sg',box).innerHTML=d>0?d_:d<0?u_:'هادئ';
+    $('#warn',box).innerHTML=!d?'الرقم جا كيف المتوقع. السوق كان محسوب عليه: غالباً حركة صغيرة.':(d>0?'التضخم أعلى من المتوقع. السوق كيتسنى فائدة طالعة: الدولار غالباً كيقوا، والذهب كيتزير.':'التضخم أقل من المتوقع. خفض الفائدة كيقرب: الدولار غالباً كيضعف، والذهب كيرتاح.')+(Math.abs(d)>=6?' <b>وفرق قد هادا نادر بزاف.</b>':'');
+    for(const[k,x]of[['fc',s.f],['ac',s.a]]){const e=$('#'+k,box);e.value=x;e.setAttribute('aria-valuetext',v(x));$('#'+k+'v',box).innerHTML=N(v(x))}S.toy.sup={...s};save()}
+  const set=(k,x)=>{s[k==='fc'?'f':'a']=clamp(x,0,20);draw()};box.oninput=e=>set(e.target.id,+e.target.value);box.onclick=e=>{const b=e.target.closest('[data-c]');if(b)set(b.dataset.c,(b.dataset.c==='fc'?s.f:s.a)+ +b.dataset.s)};draw();
+},
+rates(box){
+  const s={u:16,e:8},o=S.toy.rates;if(o&&o.u>=0&&o.u<=24&&o.e>=0&&o.e<=24)Object.assign(s,o);const v=i=>(i/4).toFixed(2)+'%';
+  box.innerHTML=`<h2>جوج بنوك، زوج واحد</h2><p class="note" style="margin-top:4px">كنبداو من أمريكا 4% وأوروبا 2%. بدل الفائدة وشوف EURUSD.</p><div id="tg"></div><div class="out" aria-live="polite"><div><small>الفرق</small><strong id="sd" dir="ltr"></strong></div><div><small>EURUSD غالباً</small><strong id="sg"></strong></div></div><p id="warn" aria-live="polite"></p>${row('us','أمريكا (Fed)',24)}${row('eu','أوروبا (ECB)',24)}<p class="note">مثال مبسط، وكنعتابرو بلي التبديل جا مفاجأة. إلا كان متوقع، غالباً راه فالثمن.</p>`;
+  function draw(){const d=(s.u-s.e)/4,ch_=d-2;$('#tg',box).innerHTML=fig(sv(180,[['أمريكا',s.u,UP],['أوروبا',s.e,GO]].map(([t,x,k],i)=>{const H=Math.max(3,x/24*112),X=60+i*130;return `<rect x="${X}" y="${146-H}" width="110" height="${H}" rx="4" fill="${k}"/>`+tx(X+55,138-H,v(x),IN,'middle',15)+tx(X+55,170,t,SO,'middle',14,1)}).join('')));
+    $('#sd',box).textContent=(d<0?'−':'')+Math.abs(d).toFixed(2)+'%';$('#sg',box).innerHTML=ch_>0?d_:ch_<0?u_:'بلا تبديل';
+    $('#warn',box).innerHTML=!ch_?'هادي هي البداية: أمريكا كتعطي 2% كثر من أوروبا، والسوق عارفها.':(ch_>0?`الفرق كبر من ${N('2%')} لـ ${N(d.toFixed(2)+'%')}. الدولار ولا جذاب كثر، وEURUSD غالباً كيتدفع لتحت.`:`الفرق نقص من ${N('2%')} لـ ${N((d<0?'−':'')+Math.abs(d).toFixed(2)+'%')}. اليورو ولا جذاب كثر من قبل، وEURUSD غالباً كيتدفع لفوق.`)+(d<0?' ودابا أوروبا هي اللي طالعة.':'');
+    for(const[k,x]of[['us',s.u],['eu',s.e]]){const e=$('#'+k,box);e.value=x;e.setAttribute('aria-valuetext',v(x));$('#'+k+'v',box).innerHTML=N(v(x))}S.toy.rates={...s};save()}
+  const set=(k,x)=>{s[k==='us'?'u':'e']=clamp(x,0,24);draw()};box.oninput=e=>set(e.target.id,+e.target.value);box.onclick=e=>{const b=e.target.closest('[data-c]');if(b)set(b.dataset.c,(b.dataset.c==='us'?s.u:s.e)+ +b.dataset.s)};draw();
+},
+mix(box){
+  const s={c:2,j:2},o=S.toy.mix;if(o&&[0,1,2].includes(o.c)&&[0,1,2].includes(o.j))Object.assign(s,o);
+  const T=[['الأثمنة بردو والخدمة ضعافت. الطريق محلولة باش البنك يخفض الفائدة.','التضخم برد كثر من المتوقع. خفض الفائدة كيقرب.','متضاربين: التضخم برد، ولكن الخدمة قوية. الاتجاه ما واضحش، وغالباً الثمن كيمشي لجوج جهات.'],['الخدمة ضعافت. البنك يقدر يخفض الفائدة باش يعاون الاقتصاد.','كلشي جا كيف المتوقع. غالباً حركة صغيرة.','الخدمة قوية. البنك ما عندو علاش يزرب ويخفض.'],['أصعب حالة: الحوايج كتغلى والخدمة كتنقص. البنك حاير، والسوق حتى هو.','التضخم سخون. خفض الفائدة كيبعد.','الأثمنة كتغلى والناس خدامة. البنك عندو السبب باش يخلي الفائدة طالعة.']];
+  const G=(k,t,a)=>`<p style="margin-top:14px;font-weight:700">${t}</p><div class="seg" role="group" aria-label="${t}">${a.map((x,i)=>`<button data-k="${k}" data-v="${i}" style="padding-inline:4px">${x}</button>`).join('')}</div>`;
+  box.innerHTML=`<h2>شنو كيفكر البنك؟</h2><p class="note" style="margin-top:4px">ختار كيفاش خرجو الأرقام على حساب المتوقع.</p>${G('c','التضخم CPI',['أقل','كيف المتوقع','أعلى'])}${G('j','الخدمة NFP',['أقل','كيف المتوقع','أعلى'])}<div class="out" style="margin-top:18px;grid-template-columns:1fr 1fr" aria-live="polite"><div><small>الدولار غالباً</small><strong id="sd" style="font-size:26px"></strong></div><div><small>الذهب غالباً</small><strong id="sg" style="font-size:26px;line-height:1.25"></strong></div></div><p id="warn" aria-live="polite" style="min-height:5.3em"></p>`;
+  function draw(){const c=s.c-1,j=s.j-1,x=c*j<0,k=c+j;$$('[data-k]',box).forEach(b=>b.setAttribute('aria-pressed',s[b.dataset.k]===+b.dataset.v));const m=x?'ما واضحش':'هادئ';
+    $('#sd',box).innerHTML=k>0?u_:k<0?d_:m;$('#sg',box).innerHTML=k>0?d_:k<0?u_:m;$('#warn',box).textContent=T[s.c][s.j];S.toy.mix={...s};save()}
+  box.onclick=e=>{const b=e.target.closest('[data-k]');if(b){s[b.dataset.k]=+b.dataset.v;draw()}};draw();
+},
+gold(box){
+  const K=[['الدولار',-1],['الفائدة الحقيقية',-1],['الخوف',1],['شراء البنوك',1]],s={v:[2,1,2,1]},o=S.toy.gold;if(o&&Array.isArray(o.v)&&o.v.length===4&&o.v.every(x=>x>=0&&x<=2))s.v=[...o.v];
+  box.innerHTML=`<h2>وزن المحركات ديال الذهب</h2><div id="tg"></div><p id="warn" aria-live="polite" style="min-height:5.3em"></p>${K.map(([t],i)=>`<p style="margin-top:12px;font-weight:700">${t}</p><div class="seg" role="group" aria-label="${t}">${['كيهبط','عادي','كيطلع'].map((x,j)=>`<button data-k="${i}" data-v="${j}" style="padding-inline:4px">${x}</button>`).join('')}</div>`).join('')}<p class="note">هنا كل محرك عندو نفس الوزن. فالواقع واحد فيهم كيقدر يغلب الثلاثة لخرين.</p>`;
+  function draw(){const P=K.map(([t,g],i)=>[t,g*(s.v[i]-1)]),up=P.filter(p=>p[1]>0),dn=P.filter(p=>p[1]<0),col=(L,x,k,h)=>tx(x,24,h,k,'middle',15,1)+L.map(([t],i)=>`<rect x="${x-80}" y="${38+i*36}" width="160" height="30" rx="6" fill="${k}"/><text x="${x}" y="${58+i*36}" fill="#0a1122" font-size="14" text-anchor="middle">${t}</text>`).join('');
+    $('#tg',box).innerHTML=fig(sv(192,`<path d="M180 12V180" stroke="#2b3859" stroke-width="1.5"/>`+col(up,92,UP,'كيدفعو لفوق')+col(dn,268,DN,'كيدفعو لتحت')));
+    $$('[data-k]',box).forEach(b=>b.setAttribute('aria-pressed',s.v[+b.dataset.k]===+b.dataset.v));const a=up.length,b=dn.length;
+    $('#warn',box).innerHTML=!a&&!b?'كلشي عادي. غالباً الشارت هو اللي كيهضر.':a===b?'متعادلين. ما كاين حتى اتجاه واضح من الأخبار: تسنى الشارت.':a>b?`${b?'الكفة لفوق، ولكن كاين اللي كيجبد لتحت.':'كلشي كيدفع لفوق.'} الذهب غالباً كيلقا الدعم. الدخول كيبقا من الشارت.`:`${a?'الكفة لتحت، ولكن كاين اللي كيشد الثمن.':'كلشي كيدفع لتحت.'} الذهب غالباً كيتزير. الدخول كيبقا من الشارت.`;S.toy.gold={v:[...s.v]};save()}
+  box.onclick=e=>{const b=e.target.closest('[data-k]');if(b){s.v[+b.dataset.k]=+b.dataset.v;draw()}};draw();
+},
+day(box){
+  const P=[3640,3640.8,3640.2,3641,3640.4,3639.8,3640.6,3640.1,3640.9,3640.3,3640.8,3640.4,3629,3651,3638,3632,3633.5,3630,3627.5,3629,3626,3623.5,3625,3622,3620],sp=i=>[.2,.2,.2,.2,.2,.2,.2,.2,.2,.2,.3,.5,3,1.5,.8,.4][i]??.2,s={i:0},o=S.toy.day;if(o&&o.i>=0&&o.i<=24)s.i=o.i;
+  box.innerHTML=`<h2>عيش نهار الخبر دقيقة بدقيقة</h2><p class="note" style="margin-top:4px">الذهب، والخبر ${N('13:30')}. جر الوقت.</p><div id="tg"></div><div class="out" aria-live="polite"><div><small>السبريد</small><strong id="sd" dir="ltr"></strong></div><div><small>الساعة</small><strong id="sg" dir="ltr"></strong></div></div><p id="warn" aria-live="polite" style="min-height:7em"></p>${row('tm','الوقت',24)}<p class="note">الثمن والسبريد غير مثال.</p>`;
+  function draw(){const i=s.i,m=i*5-60,h=750+i*5+0,x=p=>14+p*332/24,y=p=>20+(3654-p)/36*150,t=`${Math.floor(h/60)}:${String(h%60).padStart(2,'0')}`;
+    $('#tg',box).innerHTML=fig(sv(206,`<path d="M${x(12)} 14V176" stroke="${GO}" stroke-width="1.5" stroke-dasharray="4 5"/>`+tx(x(12),194,'الخبر',GO,'middle',14,1)+(i?`<path d="M${P.slice(0,i+1).map((p,k)=>x(k).toFixed(1)+' '+y(p).toFixed(1)).join('L')}" fill="none" stroke="${UP}" stroke-width="3" stroke-linejoin="round"/>`:'')+`<circle cx="${x(i)}" cy="${y(P[i])}" r="6" fill="${IN}"/>`));
+    const e=$('#sd',box);e.textContent='$'+num(sp(i),1);e.className=sp(i)>=.8?'r':'';$('#sg',box).textContent=t;
+    $('#warn',box).innerHTML=m<-10?'<b>قبل الخبر:</b> حتى صفقة جديدة. كتب المتوقع، وشوف شنو محلول عندك.':m<0?'<b>قرب:</b> سد ولا نقص اللوت. السبريد بدا كيوسع.':m===0?'<b>خرج الخبر.</b> السبريد كبر 15 مرة، والثمن نقز لتحت. تفرج.':m<15?(m===5?'<b>قلب!</b> اللي باع من التحت تضرب، واللي غادي يشري من الفوق غادي يتضرب حتى هو.':'<b>باقي كيتلف.</b> رجع لبلاصتو، والسبريد باقي كبير.'):m<30?'<b>السبريد رجع</b>، وشمعة ديال M15 سدات. دابا عاد كنحلو الشارت.':'<b>الاتجاه بان.</b> الطريقة ديالك العادية، بنفس القواعد ونفس المخاطرة.';
+    const r=$('#tm',box);r.value=i;r.setAttribute('aria-valuetext',t);$('#tmv',box).innerHTML=N(t);S.toy.day={...s};save()}
+  const set=v=>{s.i=clamp(v,0,24);draw()};box.oninput=e=>set(+e.target.value);box.onclick=e=>{const b=e.target.closest('[data-c]');if(b)set(s.i+ +b.dataset.s)};draw();
+},
 walk(box,l){
   const s={e:0,i:0},o=S.toy['walk'+l.id];if(o&&l.walk[o.e]?.s[o.i])Object.assign(s,o);
   box.innerHTML=`<h2>شوف الصفقة خطوة بخطوة</h2><div class="seg two">${l.walk.map((w,i)=>`<button data-m="${i}">${w.t}</button>`).join('')}</div><div id="ch"><svg viewBox="0 0 360 270" aria-hidden="true"></svg></div><div class="exb" id="wb" aria-hidden="true" style="margin:14px 0 0"></div><p id="warn" aria-live="polite" style="min-height:8.6em"></p><div class="wbtn"><button id="wp">اللي قبل</button><button class="go" id="wn"></button></div>`;
@@ -927,10 +979,10 @@ const exGrade=n=>{const k=exN(n),g=k>=9?3:k>=7?2:0;if(g&&(S.done[100+n]||0)<g){S
 const digits=t=>{t=String(t).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/٫/g,'.').replace(/[٬\s$%+]/g,'').replace(/[−–]/g,'-');t=/^-?\d{1,3}(,\d{3})+(\.\d*)?$/.test(t)?t.replace(/,/g,''):t.replace(',','.');return /^-?(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN};
 const fmt=v=>num(v,String(v).split('.')[1]?.length||0);
 function exercises(n){
-  const el=$('#lesson'),l=L_(n),st=n>95,Q=EX[n],home_=()=>{location.hash=st?'str-'+l.n:'lesson-'+n},e=exOf(n);let list=Q.map((_,i)=>i),at=Math.min(e.i||0,9),redo=false;
+  const el=$('#lesson'),l=L_(n),st=n>95,fu=l.id>40&&!st,Q=EX[n],home_=()=>{location.hash=hash_(l.id)},e=exOf(n);let list=Q.map((_,i)=>i),at=Math.min(e.i||0,9),redo=false;
   if(Object.keys(e.r).length===10&&at>=9)return result();
   ask();
-  function head(t){return `<div class="top"><button class="quiet" id="back">→ ${st?'الاستراتيجية '+N(l.n):'الدرس '+N(n)}</button><span>${t}</span></div>`}
+  function head(t){return `<div class="top"><button class="quiet" id="back">→ ${st?'الاستراتيجية '+N(l.n):fu?'الأساسي '+N(l.n):'الدرس '+N(n)}</button><span>${t}</span></div>`}
   function bind(){$('#back').onclick=home_}
   function ask(){const i=list[at],q=Q[i];if(!redo){e.i=at;save()}
     const T=q.p?q.p():q.a,ord=T?.map((_,k)=>k);if(T&&!q.s)for(let k=ord.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[ord[k],ord[j]]=[ord[j],ord[k]]}
@@ -946,7 +998,7 @@ function exercises(n){
     if(T)$('.exa',el).onclick=v=>{const b=v.target.closest('button');if(!b||b.disabled)return;const a=+b.dataset.a;$$('.exa button',el).forEach(x=>x.disabled=true);const g=$(`[data-a="${q.ok}"]`,el);g.classList.add('ok');$('.v',g).textContent='✓';if(a!==q.ok){b.classList.add('no');$('.v',b).textContent='✗'}done(a===q.ok)};
     else $('.exn',el).onsubmit=v=>{v.preventDefault();const inp=$('#ans'),x=digits(inp.value);if(Number.isNaN(x)){inp.focus();$('.why',el).innerHTML='<p>كتب رقم، مثلاً <bdi dir="ltr">12.5</bdi>.</p>';return}
       const ok=Math.abs(x-q.n)<=(q.e??1e-9)+1e-12;inp.disabled=true;inp.classList.add(ok?'ok':'no');$('.exn button',el).hidden=true;done(ok,ok?'':`<p class="ansr">الجواب: <b>${/^[A-Z%]/.test(q.u)?N(fmt(q.n)+q.u):N(fmt(q.n))+' '+q.u}</b></p>`)}}
-  function result(){const k=exN(n),bad=Q.map((_,i)=>i).filter(i=>!e.r[i]),nx=st?(n<100?n+1:0):n<LESSONS.length&&EX[n+1]&&isOpen(LESSONS[n])?n+1:0;e.i=9;save();
+  function result(){const k=exN(n),bad=Q.map((_,i)=>i).filter(i=>!e.r[i]),nx=st?(n<100?n+1:0):fu?(n<45?n+1:strOpen()?96:0):n<LESSONS.length?(EX[n+1]&&isOpen(LESSONS[n])?n+1:0):funOpen()?41:0;e.i=9;save();
     el.innerHTML=head('التمارين')+`<h1 tabindex="-1" class="exq" style="font-size:30px">${N(k+' / 10')}</h1><p>${k===10?`سلسلة «${l.title}» كاملة. دابا راك فاهمها بصح.`:k>=7?'مزيان. باقي غير اللي غلطتي فيهم.':'خد وقتك: عاود قرا الشرح، ومن بعد عاود اللي غلطتي فيهم.'}</p><div class="exb" aria-hidden="true">${Q.map((_,i)=>`<i class="${e.r[i]?'w':'x'}"></i>`).join('')}</div>
     <div class="exr">${bad.length?`<button class="go" id="rd">عاود اللي غلطتي فيهم (${N(bad.length)})</button>`:''}${nx?`<button class="${bad.length?'':'go'}" id="ns">السلسلة الجاية: ${L_(nx).title}</button>`:''}<button id="al">عاود السلسلة كاملة</button><button id="bl">رجع ${st?'للاستراتيجية':'للدرس'}</button></div>`;bind();scrollTo(0,0);$('.exq',el).focus({preventScroll:true});
     if($('#rd'))$('#rd').onclick=()=>{list=bad;at=0;redo=true;ask()};if($('#ns'))$('#ns').onclick=()=>{location.hash='ex-'+nx};
@@ -1060,8 +1112,189 @@ const STR=[
    {q:'عندك 5 شروط فالخطة، وفهاد الصفقة كاينين 4. شنو تدير؟',a:['ندخل بنص اللوت','ندخل، 4 من 5 مزيانة','ما ندخلش'],ok:2,why:'إلا قبلتي 4 اليوم، غدا غادي تقبل 3. القاعدة كتنفع غير ملي كتكون بلا استثناء.'},
    {q:'شمن سطر فيهم مكتوب مزيان؟',a:['ندخل ملي يبان السوق قوي','ندخل ملي تسد شمعة H1 طالعة من البلاصة','ندخل ملي نكون متأكد'],ok:1,why:'السطر المزيان يقدر واحد آخر يقراه ويوصل لنفس القرار. «قوي» و«متأكد» كيتبدلو مع الإحساس.'},
    {q:'جاوك 3 خسارات متتابعة ونتا تابع الخطة. شنو تدير؟',a:['نبدل الاستراتيجية','نكمل بنفس القواعد ونفس المخاطرة، من بعد الحد ديال النهار','ندوبل باش نرجع'],ok:1,why:'3 خسارات كتوقع فأي طريقة. حبس اليوم إلا وصلتي للحد، وغدا كمل بنفس القواعد.'}]}];
-const L_=n=>n>95?STR[n-96]:LESSONS[n-1],strOpen=()=>S.done[7]!=null||openTo()>=7;
+// التمارين كيتسماو برقم n: 1..32 الدروس، 41..45 الأساسي، 96..100 الاستراتيجيات (id = n+95)
+const L_=n=>n>95?STR[n-96]:n>40?FUN[n-41]:LESSONS[n-1],strOpen=()=>S.done[7]!=null||openTo()>=7,funOpen=()=>S.done[10]!=null||openTo()>=10;
+const hash_=id=>id>190?'str-'+(id-190):id>40?'fun-'+(id-40):'lesson-'+id,open1=l=>l.id>190?strOpen():l.id>40?funOpen():isOpen(l);
 // ---- تمارين الاستراتيجيات: «تدخل ولا لا؟». g = شنو وقع من بعد (كيبان غير من بعد الجواب)
+/*FUN*/
+// ---- التحليل الأساسي: id 41..45 (التمارين EX[41..45]، ومحفوظين 141..145). الأرقام بلا تاريخ غير أمثلة، واللي فيها التاريخ حقيقية ومراجعة
+// بطاقة الخبر بحال المفكرة: t الساعة · c العملة · n السمية · i الأهمية 1-3 · a الحقيقي · f المتوقع · p اللي قبل · k حرف
+const ev=(E,cap='')=>fig(`<div class="ev">${E.map(e=>`<div><p>${e.k?`<b class="evk">${e.k}</b>`:''}${N(e.t)}<b>${e.c}</b><span>${e.n}</span><i role="img" aria-label="الأهمية ${e.i} من 3">${[1,2,3].map(x=>`<u class="${x<=e.i?'on':''}"></u>`).join('')}</i></p>${e.f?`<dl>${[['الحقيقي',e.a||'باقي'],['المتوقع',e.f],['اللي قبل',e.p]].map(([a,b],j)=>`<div${j?'':' class="ac"'}><dt>${a}</dt><dd>${b==='باقي'?b:N(b)}</dd></div>`).join('')}</dl>`:''}</div>`).join('')}</div>`,cap);
+const u_='<span class="b">↑ كيطلع</span>',d_='<span class="r">↓ كيهبط</span>';
+// نهارات حقيقية، مرسومين بلا تدقيق: غير النقط المكتوبة هوما الأرقام
+const D22=(cap='')=>eqc([1842,1840,1838,1825,1833,1840,1851,1860,1869,1872],{p:[[2,'الخبر',-14],[3,'1,825',26],[9,'1,872',-13]],a:{9:'end'}},cap),
+ W22=(cap='')=>eqc([1909,1914,1932,1955,1974,1951,1930,1914,1903],{p:[[0,'الفتح',26],[4,'1,974',-13],[8,'الإقفال',26]],a:{0:'start',8:'end'}},cap),
+ S15=(cap='')=>eqc([1.2,1.2,1.2,.85,.94,.98,1.02,1.01,1.02],{p:[[1,'1.20',-13],[3,'0.85',24],[8,'قريب من 1.02',-16]],a:{8:'end'}},cap);
+const NW=mk(3640,[3641,3639.5,3640.5,3639.8,3641],.5),J1=[...NW,...mk(3641,[3640.2,3641.2,3640.4],.6)],J2=[...NW,...mk(3641,[3630,3627.5,3629],.9)],
+ FD8=mk(3640,[3641,3640,3641,3645,3646.5,3644,3634,3630,3628],.7),
+ GP=[...mk(3642,[3641,3640,3641,3640],.6),[3628,3629.4,3622,3624.6],[3624.6,3627,3623,3626]],
+ WH=[...mk(3640,[3640.6,3639.8,3640.4],.5),[3640.4,3647.6,3632.4,3638],[3638,3645,3634,3641]];
+const FUN=[
+ {id:41,n:1,title:'الخبر: المتوقع والحقيقي',toy:'sup',words:1,
+  askf:()=>ev([{t:'13:30',c:'USD',n:'التضخم CPI',i:3,a:'3.4%',f:'3.4%',p:'3.1%'}]),
+  ask:'خرج الخبر: التضخم طلع من 3.1% لـ 3.4%، كيف ما كان متوقع. شنو كيدير السوق غالباً؟',guess:['كيطلع بقوة','كيهبط بقوة','حركة صغيرة'],
+  guessSay:i=>(i===2?'آه. ':'غالباً لا. ')+'الرقم كبر، ولكن كلشي كان كيتسناه. السوق تحرك عليه من قبل، وما بقات حتى مفاجأة.',
+  text:[
+   H3('الفكرة'),'الشارت كيوريك <b>شنو</b> كيدير الثمن. التحليل الأساسي كيشرح ليك <b>علاش</b>: الاقتصاد، البنوك المركزية، والأخبار الكبار.','قبل أي خبر كبير، المحللين كيعطيو رقم متوقع، والسوق كيتحرك عليه قبل ما يخرج. داكشي علاش الرقم بوحدو ما كيكفيش. اللي كيحرك الثمن هو الفرق بين الحقيقي والمتوقع: <b>المفاجأة</b>.',
+   two({c:J1,lo:3624,hi:3645},'كيف المتوقع',{c:J2,lo:3624,hi:3645},'مفاجأة','الذهب مع نفس الخبر. على ليسر ما كاين حتى فرق، وعلى ليمن الرقم خرج بعيد على المتوقع.'),
+   H3('كيفاش تقرا المفكرة'),'المفكرة الاقتصادية هي لائحة ديال الأخبار الجايين. كل خبر كيبان هكا:',
+   ev([{t:'13:30',c:'USD',n:'التضخم CPI',i:3,a:'3.4%',f:'3.2%',p:'3.1%'}],'المفاجأة هنا: 0.2% فوق المتوقع.'),
+   UL(['<b>العملة:</b> شكون غادي يتحرك. الذهب كيتأثر كثر بأخبار الدولار (USD).','<b>الأهمية:</b> 3 نقط يعني خبر كبير. نقطة وحدة غالباً ما كتبدل والو.','<b>المتوقع:</b> الرقم اللي السوق كيتسنى.','<b>الحقيقي:</b> كيبان غير ملي كيخرج الخبر.']),
+   H3('شنو تدير كل صباح'),OL(['حل المفكرة، وخلي غير الأخبار ديال 3 نقط على السوق ديالك.','كتب الساعة والمتوقع.','ملي يخرج الخبر، قارن الحقيقي مع المتوقع، ماشي مع اللي قبل.','تفرج فالحركة اللولة. ما تدخلش وسطها.']),
+   `<b>رد البال للساعة:</b> CPI وNFP كيخرجو ${N('8:30')} ديال الصباح فنيويورك. فالمغرب: ${N('13:30')} فالشتا، و${N('12:30')} فالصيف. شوف واش المفكرة ديالك مقادة على الوقت ديالك.`,
+   H3('نهار حقيقي'),'10 يونيو 2022: التضخم الأمريكي خرج 8.6%، والمتوقع كان 8.3%. الذهب هبط هو الأول، ومن بعد دار وسد طالع.',D22('الذهب فداك النهار، رسم مبسط.'),
+   'المفاجأة كتعطي الحركة. ما كتضمنش الاتجاه.',
+   H3('الأغلاط اللي كتخسر'),UL(['تشوف الرقم كبر وتقول «الدولار طالع»، بلا ما تشوف المتوقع.','تدخل فالثواني اللولين: السبريد كبير والثمن كينقز.','تدخل على أي خبر، وخا الأهمية ديالو نقطة وحدة.'])],
+  sum:'قارن الحقيقي مع المتوقع. كلما كبر الفرق، كلما كبرت الحركة. وبلا فرق، غالباً السوق ما كيديرش بزاف.',
+  quiz:[
+   {q:'مع شنو كتقارن الرقم الحقيقي ملي كيخرج الخبر؟',a:['مع المتوقع','مع الثمن ديال الذهب','مع اللي قبل وصافي'],ok:0,why:'السوق تحرك على المتوقع من قبل. الفرق معاه هو المفاجأة.'},
+   {q:'خرج خبر فيه نقطة وحدة ديال الأهمية. شنو تدير؟',a:['نسد كلشي','نكمل بالخطة ديالي عادي','ندخل معاه دغيا'],ok:1,why:'الأخبار الصغار غالباً ما كيبدلو والو. الحذر كيكون مع 3 نقط.'},
+   {q:'التضخم خرج 3.0%، والمتوقع 3.3%. شحال المفاجأة؟',a:['0.3% تحت المتوقع','3.0% تحت المتوقع','ما كاين حتى مفاجأة'],ok:0,why:F('3.0 − 3.3 = −0.3')+'الناقص كيعني بلي الرقم جا تحت اللي كان السوق كيتسنى.'}]},
+ {id:42,n:2,title:'البنك المركزي والفائدة',toy:'rates',words:1,
+  askf:()=>bars([['أمريكا',4],['أوروبا',2]],'الفائدة ديال البنك المركزي. أرقام ديال مثال.',170,v=>v+'%'),
+  ask:'الصناديق الكبار كيقلبو على عائد كثر. شمن عملة غالباً كتجذبهم هنا؟',guess:['الدولار','اليورو','بحال بحال'],
+  guessSay:i=>(i===0?'آه. ':'لا، الدولار. ')+'ملي الفائدة ديال بلاد كتكون أعلى، الفلوس الكبار كيميلو ليها، وخاصهم يشريو العملة ديالها.',
+  text:[
+   H3('الفكرة'),'البنك المركزي هو اللي كيقرر الفائدة الرئيسية ديال البلاد. هاد الرقم كيأثر على السلفات، الشركات، والعملة. داكشي علاش القرار ديالو هو أكبر خبر فالسوق.',
+   tbl(['البلاد','البنك','العملة'],[['أمريكا','Fed','USD'],['أوروبا','ECB','EUR'],['بريطانيا','BoE','GBP'],['اليابان','BoJ','JPY']],'بنك ديال أمريكا كيتجمع 8 مرات فالعام باش يقرر.'),
+   H3('علاش كيبدلوها'),'ملي الحوايج كتغلى بزاف، كيطلعو الفائدة باش الناس يصرفو قل. ملي الاقتصاد كيضعف، كينقصوها باش يعاونوه.',
+   tbl(['القرار','العملة غالباً','الذهب غالباً'],[['رفع كثر من المتوقع',u_,d_],['خفض كثر من المتوقع',d_,u_]],'مثال ديال الدولار والذهب.'),
+   'الذهب ما كيعطي حتى عائد. ملي الفائدة كتطلع، بزاف ديال الناس كيفضلو حوايج أخرى عليه، وكيتزير. ملي كتهبط، كيرتاح.',
+   '<b>كلمة غادي تسمعها بزاف:</b> نقطة أساس (bp). هي جزء من مية ديال الواحد فالمية.'+F('25 bp ÷ 100 = 0.25%'),
+   H3('الهضرة قد القرار'),UL(['<b>Hawkish:</b> البنك كيميل لفائدة طالعة. غالباً مزيانة للعملة.','<b>Dovish:</b> البنك كيميل لفائدة هابطة. غالباً كتضعف العملة.']),
+   `بنك ديال أمريكا كيخرج القرار ${N('19:00')} بتوقيت المغرب فالشتا، و${N('18:00')} فالصيف. ومن بعد نص ساعة كاينة الندوة، وبزاف ديال المرات هي اللي كتحرك السوق كثر.`,
+   ch({c:FD8,n:10,p:[{i:3,y:3646.4,t:'1',d:-18},{i:6,y:3632.6,t:'2',d:22}],lo:3625,hi:3651},210,'1: القرار جا كيف المتوقع. 2: فالندوة، البنك بان Hawkish، والذهب قلب لتحت.'),
+   H3('عام حقيقي: 2022'),'التضخم كان طالع بزاف، والبنك الأمريكي بقا كيرفع الفائدة من مارس حتى لدجنبر.',
+   tbl(['','من','حتى لـ'],[['الفائدة',N('0.25%'),N('4.50%')],['مؤشر الدولار',N('96'),N('115')],['الذهب',N('2,070'),N('1,620')]],'أرقام تقريبية: الدولار من يناير لشتنبر، والذهب من القمة ديال مارس للقاع ديال الخريف.'),
+   H3('الأغلاط اللي كتخسر'),UL(['«رفعو الفائدة، يعني Buy على الدولار»: إلا كان الرفع متوقع، راه فالثمن.','تشوف القرار وتنسى الندوة.','تشوف بنك واحد: فـ EURUSD كاينين جوج بنوك.'])],
+  sum:'فائدة أعلى من المتوقع: العملة غالباً كتقوا، والذهب كيتزير. فائدة أقل: العكس. وسمع الندوة، ماشي غير القرار.',
+  quiz:[
+   {q:'البنك الأمريكي خفض الفائدة كثر من اللي كان السوق كيتسنى. الذهب غالباً؟',a:['كيلقا الدعم وكيطلع','كيهبط','كيتسد السوق ديالو'],ok:0,why:'الدولار كيضعف، والذهب اللي ما عندوش عائد كيولي جذاب كثر.'},
+   {q:'رئيس البنك قال: «يمكن نحتاجو نزيدو نرفعو الفائدة». هادي؟',a:['Dovish','Hawkish','ما كتعني والو'],ok:1,why:'Hawkish: كيميل لفائدة طالعة. السوق كيتحرك على هاد الهضرة وخا ما تبدل حتى رقم.'},
+   {q:'الفائدة 4.00%، ورفعوها ب 50 نقطة أساس. شحال ولات؟',a:['4.05%','4.50%','54%'],ok:1,why:F('50 ÷ 100 = 0.50')+F('4.00 + 0.50 = 4.50')}]},
+ {id:43,n:3,title:'التضخم والخدمة: CPI وNFP',toy:'mix',words:1,
+  askf:()=>ev([{t:'13:30',c:'USD',n:'نسبة البطالة',i:3,a:'4.4%',f:'4.1%',p:'4.1%'}]),
+  ask:'البطالة الأمريكية خرجات كبر من المتوقع. شنو كيوقع غالباً للدولار؟',guess:['كيطلع','كيضعف','والو'],
+  guessSay:i=>(i===1?'آه. ':'غالباً كيضعف. ')+'هنا الرقم الكبير خبر خايب: الناس كتخسر الخدمة. ماشي كل رقم طالع مزيان للعملة.',
+  text:[
+   H3('علاش هاد جوج أخبار؟'),'البنك المركزي الأمريكي عندو جوج أهداف: التضخم يبقا قريب من 2%، والناس تكون خدامة. يعني هاد جوج أرقام هوما اللي كيقررو الفائدة.',
+   H3('CPI: التضخم'),'كياخدو سلة ديال الحوايج اللي كيشريو الناس (الماكلة، الكرا، ليصانص...) وكيشوفو شحال غلات على العام اللي فات.',
+   bars([['العام اللي فات',100,SO],['هاد العام',103]],'نفس السلة، بالدولار. غلات ب 3%، يعني CPI هو 3%.',180,v=>'$'+v),
+   '<b>Core CPI</b> هو نفس الحساب بلا ماكلة وبلا طاقة، حيت هادو كيتبدلو بزاف من شهر لشهر.',
+   H3('NFP: الخدمة'),'شحال من خدمة تزادت فأمريكا فالشهر، بلا الفلاحة. غالباً كيخرج أول جمعة فالشهر، ومعاه نسبة البطالة والأجور فنفس الدقيقة.',
+   tbl(['خرج كبر من المتوقع','الدولار غالباً','الذهب غالباً'],[['التضخم CPI',u_,d_],['الخدمة NFP',u_,d_],['نسبة البطالة',d_,u_]],'البطالة مقلوبة: رقم كبير هو خبر خايب.'),
+   H3('الفخ ديال المراجعة'),'مع NFP، كيصححو حتى الرقم ديال الشهر اللي قبل. يقدر الرقم الجديد يكون مزيان والتصحيح ياكلو كامل.',
+   ev([{t:'13:30',c:'USD',n:'الخدمة NFP',i:3,a:'180K',f:'170K',p:'150K'}],'اللي قبل كان 220K، وصححوه لـ 150K.'),
+   'الجديد زاد 10 آلاف على المتوقع، ولكن القديم نقص 70 ألف. فالمجموع الخبر ضعيف.',
+   H3('نهار حقيقي'),'3 فبراير 2023: السوق كان كيتسنى 185 ألف خدمة، وخرجات 517 ألف. الدولار نقز، والذهب خسر تقريباً 2.5% فنفس النهار.',
+   bars([['المتوقع',185,SO],['الحقيقي',517]],'الخدمة فأمريكا، بالألف.',180,v=>v+'K'),
+   H3('الأغلاط اللي كتخسر'),UL(['تقول «الرقم كبير، يعني مزيان» حتى فالبطالة.','تشوف NFP بوحدو وتنسى البطالة، الأجور، والمراجعة.','تدخل ملي الأرقام متضاربين: واحد مزيان وواحد خايب.'])],
+  sum:'التضخم والخدمة أقوى من المتوقع: الدولار غالباً كيطلع والذهب كيهبط. البطالة مقلوبة. وإلا تضاربو، تفرج وصافي.',
+  quiz:[
+   {q:'CPI خرج 2.8%، والمتوقع 3.1%. الدولار غالباً؟',a:['كيطلع','كيضعف','ما كيتأثرش'],ok:1,why:'التضخم برد كثر من المتوقع. البنك يقدر يخفض الفائدة، والدولار كيولي أقل جاذبية.'},
+   {q:'شمن رقم فيهم إلا طلع كثر من المتوقع كيكون خبر خايب للدولار؟',a:['NFP','CPI','نسبة البطالة'],ok:2,why:'البطالة الطالعة كتعني اقتصاد كيضعف، وغالباً فائدة هابطة.'},
+   {q:'NFP قوي بزاف، ولكن البطالة طلعات فنفس الدقيقة. شنو تدير؟',a:['ندخل Buy على الدولار','نتسنى حتى يبان الاتجاه','ندوبل اللوت'],ok:1,why:'الأرقام متضاربين. السوق كيمشي لجوج جهات، وهنا كيتضربو بزاف ديال الـ SL.'}]},
+ {id:44,n:4,title:'شنو كيحرك الذهب والعملات',toy:'gold',words:1,
+  askf:()=>null,
+  ask:'وقعات أزمة كبيرة فالعالم والناس خافت. شنو كيديرو بزاف ديال المستثمرين بالذهب؟',guess:['كيشريوه','كيبيعوه','والو'],
+  guessSay:i=>(i===0?'آه. ':'غالباً كيشريوه. ')+'الذهب معروف من قديم كملجأ: ملي الناس كتخاف على الفلوس، كتمشي ليه.',
+  text:[
+   H3('4 حوايج كيحركو الذهب'),tbl(['ملي كيطلع...','الذهب غالباً'],[['الدولار',d_],['الفائدة الحقيقية',d_],['الخوف والأزمات',u_],['شراء البنوك المركزية',u_]]),
+   UL(['<b>الدولار:</b> الذهب محسوب بالدولار. ملي الدولار كيقوا، الذهب كيولي غالي على العالم، والشراء كينقص.','<b>الفائدة الحقيقية:</b> هي الفائدة ناقص التضخم.'+F('5% − 3% = 2%')+'ملي كتكون كبيرة، الذهب كيتزير.','<b>الخوف:</b> الحروب، الأزمات، والبنوك اللي كتفلس.','<b>البنوك المركزية:</b> فـ 2022 شراو كثر من 1,000 طن. هاد الشراء كيقدر يشد الثمن حتى ملي الفائدة طالعة.']),
+   H3('كيتضاربو بزاف ديال المرات'),'ماشي حاجة وحدة اللي كتقرر. يقدر الدولار يطلع والذهب يطلع معاه، إلا كان الخوف كبر. داكشي علاش كنقولو «غالباً».',
+   H3('نهار حقيقي'),'24 فبراير 2022، النهار اللول ديال الحرب فأوكرانيا: الذهب طلع حتى لـ 1,974، ومن بعد رجع وسد هابط فنفس النهار.',W22('الذهب فداك النهار، رسم مبسط.'),
+   'اللي شرا وسط الخوف شرا من القمة. الخوف كان بادي من قبل، والذهب كان طالع تقريباً 8% فداك الشهر.',
+   H3('العملات: كل زوج فيه جوج بلدان'),'كل زوج كيقارن العملة اللي على ليسر مع اللي على ليمن. إلا قوات ديال ليسر، الزوج كيطلع. إلا قوات ديال ليمن، كيهبط.',
+   tbl(['الدولار كيقوا','الثمن غالباً'],[[N('EUR / <b class="b">USD</b>'),d_],[N('GBP / <b class="b">USD</b>'),d_],[N('<b class="b">USD</b> / JPY'),u_],[N('XAU / <b class="b">USD</b>'),d_]],'الدولار على ليمن: كيهبط. الدولار على ليسر: كيطلع.'),
+   '<b>والبترول؟</b> العرض والطلب: إلا نقصو الدول الإنتاج، غالباً كيطلع. إلا كان المخزون كثر من المتوقع، غالباً كيهبط.',
+   H3('كيفاش تجمعو مع الشارت'),OL(['<b>الأساسي</b> كيعطيك الجهة: شكون قوي وشكون ضعيف هاد السيمانة.','<b>الشارت</b> كيعطيك البلاصة، الدليل، والـ SL.','إلا كانو ضد بعضياتهم، ما كاين دخول.']),
+   H3('الأغلاط اللي كتخسر'),UL(['تشري الذهب حيت كاينة أزمة، والثمن راه طلع من قبل.','تبني القرار على حاجة وحدة وتنسى الثلاثة لخرين.','تبقى فصفقة خاسرة حيت «الأخبار معايا».'])],
+  sum:'الدولار والفائدة الحقيقية كيدفعو الذهب لتحت ملي كيطلعو، والخوف وشراء البنوك كيدفعوه لفوق. والشارت هو اللي كيقول فين تدخل.',
+  quiz:[
+   {q:'الدولار كيضعف والفائدة الحقيقية كتهبط. الذهب غالباً؟',a:['كيطلع','كيهبط','ما كيتحركش'],ok:0,why:'جوج محركات كيدفعو لنفس الجهة. مع ذلك، كنتسناو الدليل فالشارت.'},
+   {q:'الدولار كيقوا بزاف. USDJPY غالباً؟',a:['كيهبط','كيطلع','ما عندو علاقة'],ok:1,why:'الدولار على ليسر ديال الزوج. إلا قوا، الزوج كيطلع.'},
+   {q:'الأخبار كلها مزيانة للذهب، ولكن الشارت ترند هابط بلا حتى دليل. شنو تدير؟',a:['ندخل Buy، الأخبار معايا','نتسنى الشارت يأكد','ندخل بلا SL'],ok:1,why:'الأساسي كيعطي الجهة، ماشي الدخول. بلا بلاصة وبلا دليل، ما كاينش فين تحط الـ SL.'}]},
+ {id:45,n:5,title:'نهار الخبر: حمي راسك',toy:'day',words:1,
+  askf:()=>card([['XAUUSD','buy 0.10'],['Price','3,640 → 3,648'],['Profit','+$80',UP],['NFP','10 min']]),
+  ask:'عندك صفقة رابحة، وباقي 10 دقايق على NFP. شنو كتدير؟',guess:['نخليها كاملة','نسد كلها ولا طرف','نزيد فيها'],
+  guessSay:i=>(i===1?'آه. ':'خطيرة. ')+'فالثواني ديال الخبر، الثمن يقدر ينقز على الـ SL ديالك. اللي بنيتي فساعتين يقدر يمشي فثانية.',
+  text:[
+   H3('شنو كيوقع فديك الدقيقة'),UL(['<b>السبريد كيوسع.</b> تقدر تدخل خاسر بزاف من الثانية اللولة.','<b>الانزلاق (Slippage).</b> الـ SL كيتنفذ على أول ثمن كاين، ماشي على الرقم اللي كتبتي.','<b>الضربة لجوج جهات.</b> الثمن كيطلع، كيهبط، ومن بعد عاد كيختار.']),
+   bars([['قبل',.2],['الخبر',3,DN],['بعد 5 د',1.5],['بعد 15 د',.4]],'السبريد ديال الذهب بالدولار. أرقام ديال مثال: كل بروكر كيفاش.',180,v=>'$'+v),
+   H3('الـ SL ملي الثمن كينقز'),ch({c:GP,n:7,l:[{y:3640,t:'Buy',k:IN},{y:3634,t:'SL',k:DN}],m:46,lo:3620,hi:3645},210,'ما كان حتى ثمن بين 3,640 و3,628. الـ SL تنفذ على 3,628.'),
+   `الخسارة اللي حسبتي:${F('3,640 − 3,634 = 6')}الخسارة اللي وقعات:${F('3,640 − 3,628 = 12')}الدوبل، والـ SL كان محطوط.`,
+   H3('الخطة ديال نهار الخبر'),OL(['<b>من ساعة قبل:</b> حتى صفقة جديدة.','<b>قبل ب 10 دقايق:</b> سد، ولا نقص اللوت. وإلا خليتي شي حاجة، خاصها تكون صغيرة.','<b>وقت الخبر:</b> تفرج.','<b>من بعد 15 حتى لـ 30 دقيقة:</b> تسنى السبريد يرجع، وشمعة ديال M15 تسد.','<b>من بعد:</b> الطريقة ديالك العادية، بنفس القواعد ونفس المخاطرة.']),
+   H3('الفخ ديال جوج أوامر'),'كاين اللي كيحط Buy Stop الفوق وSell Stop التحت، وكيقول «فين ما مشى نربح». الثمن كيقدر يحل الأول، يقلب، ويحل الثاني.',
+   ch({c:WH,n:6,l:[{y:3644,t:'Buy',k:GO},{y:3636,t:'Sell',k:GO}],m:46,lo:3629,hi:3650},200,'شمعة وحدة ديال الخبر قاسات الأوامر بجوج.'),
+   H3('نهار حقيقي'),'15 يناير 2015: البنك المركزي السويسري كان حابس EURCHF الفوق من 1.20. حيد هاد الحد بلا ما يعلم حتى واحد، والثمن طاح فدقايق.',S15('EURCHF فداك النهار، رسم مبسط.'),
+   'بزاف ديال الـ SL تنفذو بعيد بزاف على بلاصتهم. كاين اللي خسر كثر من الحساب ديالو، وكاين بروكر معروف (Alpari UK) اللي فلس.',
+   'الـ SL ضروري، ولكن نهار الخبر الحماية الحقيقية هي <b>الحجم الصغير، ولا تكون برا السوق</b>.',
+   H3('الأغلاط اللي كتخسر'),UL(['SL لاصق قبل الخبر: غالباً كيتضرب، وبعيد على بلاصتو.','تدخل باش «ترجع» اللي خسرتي وسط الخبر.','تنسى القوانين ديال الـ Prop firm: بزاف منهم عندهم شروط على الأخبار.'])],
+  sum:'ساعة قبل الخبر ما كندخلوش. وقتو كنتفرجو. ومن بعد ملي يرجع السبريد وتسد شمعة M15، كنخدمو بالطريقة ديالنا.',
+  quiz:[
+   {q:'الـ SL ديالك على 3,634، والخبر نقز الثمن نيشان لـ 3,628. فين كيتنفذ؟',a:['على 3,634 بالضبط','قريب من 3,628','ما كيتنفذش'],ok:1,why:'ما كان حتى ثمن على 3,634. الـ SL كياخد أول ثمن كاين.'},
+   {q:'شنو أحسن حماية نهار خبر كبير؟',a:['حجم صغير ولا تكون برا السوق','SL لاصق فالدخول','تبقى حاضي التليفون'],ok:0,why:'السرعة ديال الخبر كبر منك ومن الـ SL. الحجم هو الحاجة اللي كتتحكم فيها.'},
+   {q:'خرج الخبر دابا، والسبريد باقي كبير. شنو تدير؟',a:['ندخل قبل ما يفوتني','نتسنى يرجع، وتسد شمعة M15','ندخل ب جوج أوامر'],ok:1,why:'الدخول ب سبريد كبير كيخسرك من الأول، والحركة اللولة بزاف ديال المرات كتقلب.'}]}];
+// ---- تمارين التحليل الأساسي: 5 سلسلات × 10
+const USD=(n,a,f,p,x={})=>({t:'13:30',c:'USD',n,i:3,a,f,p,...x}),L0=[50,51,49.6,50.4,50];
+Object.assign(EX,{
+41:[
+ {q:'الرقم طلع من 2.9% لـ 3.2%. كيفاش غالباً غادي تكون الحركة؟',f:()=>ev([USD('التضخم CPI','3.2%','3.2%','2.9%')]),a:['قوية لفوق','قوية لتحت','صغيرة'],ok:2,why:'الحقيقي هو نفس المتوقع. السوق تحرك على 3.2% قبل ما يخرج الخبر، وما بقات حتى مفاجأة.'},
+ {q:'كتخدم على الذهب. شمن خبر خاصك ترد ليه البال كثر اليوم؟',f:()=>ev([{k:'A',t:'10:00',c:'EUR',n:'الإنتاج الصناعي',i:1},{k:'B',t:'13:30',c:'USD',n:'التضخم CPI',i:3},{k:'C',t:'15:00',c:'USD',n:'مبيعات الديور',i:2}]),a:['A','B','C'],s:1,ok:1,why:'3 نقط ديال الأهمية، والعملة هي الدولار اللي محسوب بيه الذهب. من ساعة قبل 13:30، ما كنحلوش صفقات جداد.'},
+ {q:'شحال المفاجأة فهاد الخبر؟',f:()=>ev([USD('التضخم CPI','3.6%','3.3%','3.4%')]),n:.3,u:'%',why:`${F('3.6 − 3.3 = 0.3')}كنقارنو مع المتوقع. اللي قبل (3.4) كيعطيك غير الاتجاه ديال الشهور.`},
+ {q:'خرج خبر أمريكي أقوى بزاف من المتوقع. شمن خط كيشبه للي كيوقع غالباً للذهب؟',p:()=>[pic([...L0,56,58,57,60]),pic([...L0,44,42,43,40]),pic([...L0,50.6,49.8,50.5,50.1].concat(47,53).slice(0,9))],s:1,ok:1,why:'خبر أمريكي قوي كيعاون الدولار، والذهب المحسوب بالدولار غالباً كيهبط. «غالباً» ماشي «ديما».'},
+ {q:'CPI كيخرج 8:30 ديال الصباح فنيويورك. فالشتا، المغرب سابق نيويورك ب 5 سوايع. فوقاش كيخرج عندك؟',a:['3:30','13:30','18:30'],s:1,ok:1,why:'8:30 وزيد عليها 5 سوايع هي 13:30. فالصيف الفرق كيولي 4 سوايع، والخبر كيخرج 12:30.'},
+ {q:'قبل الخبر ب 3 أيام، الذهب كان كيطلع حيت السوق كيتسنى رقم خايب للدولار. خرج الرقم خايب كيف المتوقع، والذهب هبط. علاش؟',f:()=>ch({c:mk(3600,[3604,3603,3608,3613,3612,3618,3623,3626,3615,3610],.9),t:[{i:7,y:3628,t:'الخبر',d:-14,k:SO}],hi:3634}),a:['المفكرة كان فيها غلط','اللي شراو قبل الخبر خداو الربح ديالهم','البروكر هو اللي هبط الثمن'],ok:1,why:'الخبر كان راه فالثمن من قبل. ملي خرج، ما بقا حتى سبب جديد للشراء، واللي رابحين سدو. سميتها: «شري الإشاعة، بيع الخبر».'},
+ {q:'باقي ساعة على الخبر. شمن رقم كتكتب عندك دابا، باش تقارن بيه من بعد؟',f:()=>ev([USD('التضخم CPI','','3.1%','3.0%')]),a:['3.1%، المتوقع','3.0%، اللي قبل','المعدل ديالهم'],ok:0,why:'ملي يخرج الحقيقي، كتقارنو نيشان مع 3.1%. اللي كاتب الرقم من قبل ما كيتلفش وسط الحركة.'},
+ {q:'المتوقع هو 3.1%. شمن رقم غادي يحرك السوق كثر؟',f:()=>tbl(['','الحقيقي','المتوقع'],[['A',N('3.2%'),N('3.1%')],['B',N('2.6%'),N('3.1%')],['C',N('3.3%'),N('3.1%')]]),a:['A','B','C'],s:1,ok:1,why:`${F('A: 3.2 − 3.1 = 0.1')}${F('B: 2.6 − 3.1 = −0.5')}${F('C: 3.3 − 3.1 = 0.2')}الناقص غير كيبدل الجهة. القوة كتجي من الحجم ديال الفرق.`},
+ {q:'10 يونيو 2022: التضخم خرج كبر من المتوقع. الذهب هبط، ومن بعد دار وسد طالع. شنو كتعلم من هاد النهار؟',f:()=>D22('رسم مبسط ديال الذهب.'),a:['ندخلو ديما عكس الخبر','الحركة اللولة ماشي ديما هي الأخيرة','الأخبار ما كتأثرش على الذهب'],ok:1,why:'اللي باع فالثواني اللولين تضرب من بعد. داكشي علاش كنتسناو السوق يهدن ويبين الاتجاه.'},
+ {q:'واحد قال ليك: «التضخم خرج 3%، يعني اليوم الدولار غادي يطلع». شنو ناقصو باش يقول هاد الهضرة؟',a:['شحال كان المتوقع','لون آخر شمعة','الثمن ديال الذهب البارح'],ok:0,why:'3% تقدر تكون كبر من المتوقع، قل منو، ولا بحالو. بلا المتوقع، الرقم ما كيقول والو.'}],
+42:[
+ {q:`الفائدة كانت ${N('4.50%')}، ونقصوها ب 25 نقطة أساس. شحال ولات؟`,n:4.25,u:'%',why:`${F('25 ÷ 100 = 0.25')}${F('4.50 − 0.25 = 4.25')}`},
+ {q:'كتخدم على USDJPY. شمن جوج بنوك مركزية خاصك تبع؟',a:[N('Fed + BoJ'),N('ECB + BoE'),N('Fed + ECB')],ok:0,why:'Fed هو بنك ديال الدولار، وBoJ هو بنك ديال الين. كل زوج فيه جوج بنوك.'},
+ {q:'البنك الأمريكي رفع الفائدة ب 0.25%، والسوق كان متوقع 0.25% بالضبط. القرار بوحدو، شنو كيدير غالباً؟',a:['الدولار كيطلع بقوة','حركة صغيرة، والسوق كيتسنى الندوة','الذهب كيطلع بقوة'],ok:1,why:'الرفع كان راه فالثمن. اللي كيحرك السوق دابا هو شنو غادي يقولو على الشهور الجايين.'},
+ {q:'رئيس البنك: «التضخم باقي طالع، وما غاديش نزربو باش نخفضو الفائدة». كيفاش كنسميو هاد الهضرة؟',a:['Hawkish','Dovish','محايدة'],ok:0,why:'كيميل لفائدة طالعة مدة أطول. غالباً مزيانة للعملة وثقيلة على الذهب.'},
+ {q:'رئيس البنك الأمريكي: «الخدمة بدات كتضعف، وواجدين نعاونو الاقتصاد». الذهب غالباً؟',a:['كيلقا الدعم، حيت الفائدة تقدر تهبط','كيهبط، حيت الدولار كيقوا','ما كيتأثرش بالهضرة'],ok:0,why:'هادي Dovish: السوق كيبدا يتسنى خفض الفائدة. الدولار كيضعف، والذهب كيرتاح، وخا ما تبدل حتى رقم.'},
+ {q:'شحال الفرق ديال الفائدة بين أمريكا وأوروبا؟',f:()=>bars([['أمريكا',4.25],['أوروبا',2.5]],'',170,v=>v.toFixed(2)+'%'),n:1.75,u:'%',why:`${F('4.25 − 2.50 = 1.75')}السوق كيتبع هاد الفرق: ملي كيكبر كيعاون الدولار، وملي كينقص كيعاون اليورو.`},
+ {q:'أوروبا رفعات الفائدة وحتى واحد ما كان كيتسناها، وأمريكا ما بدلات والو. EURUSD غالباً؟',a:['كيطلع','كيهبط','ما كيتحركش'],ok:0,why:'الفرق نقص، واليورو ولا جذاب كثر من قبل. اليورو على ليسر ديال الزوج، يعني الثمن كيطلع.'},
+ {q:'1 هو القرار، وجا كيف المتوقع. 2 جا من بعد نص ساعة. شنو وقع غالباً فـ 2؟',f:()=>ch({c:FD8,n:10,p:[{i:3,y:3646.4,t:'1',d:-18},{i:6,y:3632.6,t:'2',d:22}],lo:3625,hi:3651}),a:['الندوة كانت Hawkish','الندوة كانت Dovish','القرار تلغا'],ok:0,why:'الذهب هبط بقوة وقت الندوة. الهضرة على فائدة طالعة كتدير هادشي، وخا القرار كان عادي.'},
+ {q:'السوق كان كيتسنى خفض ب 0.50%، والبنك خفض غير ب 0.25%. الدولار غالباً؟',a:['كيطلع، حيت الخفض صغر من المتوقع','كيهبط، حيت الفائدة نقصات','ما كيتحركش'],ok:0,why:`${F('0.50 − 0.25 = 0.25')}الفائدة نقصات، ولكن بقات أعلى من اللي كان السوق كيتسنى. ديما المتوقع هو اللي كيحكم.`},
+ {q:'القرار خرج 19:00 والذهب بقا هادئ. عندك طريقة مزيانة وبغيتي تدخل 19:10. شنو تدير؟',a:['ندخل، الخبر داز','نتسنى حتى تدوز الندوة ديال 19:30','ندخل ب لوت مضاعف'],ok:1,why:'الخبر باقي ما سالاش. الندوة كتبدا نص ساعة من بعد القرار، وبزاف ديال المرات هي اللي كتحرك السوق.'}],
+43:[
+ {q:'العام اللي فات، السلة كانت كتسوى 200 دولار. هاد العام كتسوى 207. شحال التضخم؟',n:3.5,u:'%',why:`${F('207 − 200 = 7')}${F('7 ÷ 200 = 3.5%')}`},
+ {q:'خرج هاد الخبر. الدولار غالباً؟',f:()=>ev([USD('نسبة البطالة','3.9%','4.2%','4.2%')]),a:['كيطلع','كيهبط','ما كيتأثرش'],ok:0,why:'البطالة مقلوبة. الرقم الصغير كيعني بلي الناس خدامة والاقتصاد قوي، يعني خبر مزيان للدولار.'},
+ {q:'خرج هاد الخبر. الذهب غالباً؟',f:()=>ev([USD('الخدمة NFP','90K','180K','175K')]),a:['كيطلع','كيهبط','ما كيتحركش'],ok:0,why:`${F('90 − 180 = −90')}تزادت غير نص الخدمة اللي كانو كيتسناو. الدولار غالباً كيضعف، والذهب كيلقا الدعم.`},
+ {q:'NFP خرج 180 ألف، والمتوقع 170. والشهر اللي قبل تصحح من 220 لـ 150. شحال الفرق فالمجموع؟',f:()=>ev([USD('الخدمة NFP','180K','170K','150K')],'اللي قبل كان 220K، وصححوه لـ 150K.'),n:-60,u:'ألف',why:`${F('180 − 170 = 10')}${F('150 − 220 = −70')}${F('10 − 70 = −60')}العنوان كيبان مزيان، ولكن المجموع ضعيف. داكشي علاش السوق كيقدر يقلب من بعد شوية.`},
+ {q:'شنو الفرق بين CPI وCore CPI؟',a:['Core بلا ماكلة وبلا طاقة','Core ديال أوروبا، وCPI ديال أمريكا','Core هو الرقم المتوقع'],ok:0,why:'الماكلة والطاقة كيتبدلو بزاف من شهر لشهر. Core كيبين واش الغلاء باقي بصح، والبنك المركزي كيشوف فيه بزاف.'},
+ {q:'هاد جوج خرجو فنفس الدقيقة. شنو كتتسنى؟',f:()=>ev([USD('الخدمة NFP','250K','180K','175K'),USD('نسبة البطالة','4.5%','4.2%','4.2%')]),a:['طلوع واضح للدولار','حركة لجوج جهات، بلا اتجاه واضح','هبوط واضح للدولار'],ok:1,why:'الخدمة قوية (مزيانة للدولار)، ولكن البطالة طلعات (خايبة ليه). ملي كيتضاربو، التفرج هو أحسن قرار.'},
+ {q:'خرج هاد الخبر. شمن خط كيشبه للي كيوقع غالباً لـ EURUSD؟',f:()=>ev([USD('التضخم CPI','2.7%','3.0%','3.1%')]),p:()=>[pic([...L0,56,58,57,60]),pic([...L0,44,42,43,40]),pic([...L0,50.6,49.8,50.5,45,55].slice(0,8))],s:1,ok:0,why:'التضخم برد كثر من المتوقع، والدولار غالباً كيضعف. الدولار على ليمن ديال الزوج، يعني EURUSD كيطلع.'},
+ {q:'3 فبراير 2023. شحال كانت المفاجأة، بالألف؟',f:()=>bars([['المتوقع',185,SO],['الحقيقي',517]],'الخدمة NFP، بالألف.',180,v=>v+'K'),n:332,u:'ألف',why:`${F('517 − 185 = 332')}مفاجأة كبيرة بزاف. فداك النهار الدولار نقز، والذهب خسر تقريباً 2.5%.`},
+ {q:'الهدف ديال البنك الأمريكي هو تضخم قريب من 2%. دابا هو 3.8% وكيطلع 3 شهور متتابعين. شنو أقرب حاجة يديرها البنك؟',f:()=>bars([['قبل 3 شهور',3.1],['قبل شهرين',3.3],['قبل شهر',3.5],['دابا',3.8,DN]],'التضخم. مثال.',180,v=>v+'%'),a:['يخفض الفائدة بزاف','يخلي الفائدة طالعة، ولا يزيد فيها','يحبس نشر الأرقام'],ok:1,why:'التضخم بعيد على الهدف وكيبعد كثر. الفائدة الطالعة هي الطريقة باش يبردو الأثمنة.'},
+ {q:'فوقاش كيخرج NFP غالباً؟',a:['كل اثنين','أول جمعة فالشهر','نهار 15 فالشهر'],ok:1,why:'غالباً أول جمعة، ولكن مرة مرة كيتبدل: فيناير 2027 مبرمج نهار 8، ماشي نهار 1. المفكرة هي اللي كتأكد.'}],
+44:[
+ {q:'الدولار كيقوا بزاف اليوم، وما كاين حتى خبر آخر. الذهب غالباً؟',a:['كيهبط','كيطلع','ما عندو حتى علاقة'],ok:0,why:'الذهب محسوب بالدولار. دولار قوي كيخليه غالي على اللي عندهم عملات أخرى، والشراء كينقص.'},
+ {q:'الفائدة 5%، والتضخم 3.2%. شحال الفائدة الحقيقية؟',n:1.8,u:'%',why:`${F('5 − 3.2 = 1.8')}هادي هي اللي كيشوفو فيها الكبار: شحال كيبقا من العائد من بعد الغلاء.`},
+ {q:'فين غالباً كيكون الذهب مرتاح كثر؟',f:()=>tbl(['','الفائدة','التضخم'],[['A',N('5%'),N('2%')],['B',N('5%'),N('6%')]]),a:['A','B','بحال بحال'],s:1,ok:1,why:`${F('A: 5 − 2 = 3')}${F('B: 5 − 6 = −1')}فـ B، الفلوس كتنقص القيمة ديالها حتى مع الفائدة. الذهب كيولي ملجأ.`},
+ {q:'خرج خبر مزيان بزاف للدولار. شمن زوج غالباً كيطلع؟',a:['EURUSD','USDJPY','GBPUSD'],ok:1,why:'الدولار على ليسر غير فـ USDJPY. فالزوجين لخرين الدولار على ليمن، يعني كيهبطو.'},
+ {q:'بنك ديال بريطانيا رفع الفائدة، وحتى واحد ما كان كيتسناها. شمن خط كيشبه لـ GBPUSD غالباً؟',p:()=>[pic([...L0,44,42,43,40]),pic([...L0,50.4,49.7,50.3,56,44].slice(0,8)),pic([...L0,56,58,57,60])],s:1,ok:2,why:'الباوند كيقوا، وهو على ليسر ديال الزوج. الثمن كيطلع.'},
+ {q:'24 فبراير 2022، النهار اللول ديال الحرب فأوكرانيا. شكون خسر كثر فهاد النهار؟',f:()=>W22('رسم مبسط ديال الذهب.'),a:['اللي شرا وسط الخوف، قريب من 1,974','اللي كان برا السوق','اللي شرا قبل بشهر'],ok:0,why:'الثمن رجع وسد هابط فنفس النهار. ملي كلشي كيجري ورا الخبر، غالباً نتا الأخير اللي داخل.'},
+ {q:'الدولار طالع، والذهب طالع معاه. واش هادشي ممكن؟',a:['لا، مستحيل','آه، إلا كان الخوف كبير ولا البنوك المركزية كتشري','آه، ولكن غير نهار الجمعة'],ok:1,why:'الدولار غير واحد من 4 محركات. ملي الناس كتخاف بزاف، كتقدر تشري الدولار والذهب بجوج.'},
+ {q:'الأخبار كلها مزيانة للذهب. شنو تدير مع هاد الشارت؟',f:()=>ch({c:mk(3640,[3636,3638,3631,3626,3629,3622,3617,3620,3613,3608],.9)}),a:['ندخل Buy، الأخبار معايا','نتسنى الشارت يبين دليل ديال الطلوع','ندخل Buy ب لوت كبير حيت رخيص'],ok:1,why:'الأساسي كيعطي الجهة، والشارت كيعطي الدخول. هنا الترند هابط وما كاين حتى دليل، يعني ما كاين حتى بلاصة ديال الـ SL.'},
+ {q:'شحال من محرك كيدفع الذهب لفوق دابا؟',f:()=>tbl(['المحرك','دابا'],[['الدولار','كيهبط'],['الفائدة الحقيقية','كتهبط'],['الخوف','عادي'],['البنوك المركزية','كتشري بزاف']]),n:3,u:'محركات',why:'الدولار الهابط، الفائدة الحقيقية الهابطة، وشراء البنوك. الخوف عادي، ما كيدفع لحتى جهة. 3 مجموعين كيعطيو صورة قوية، ولكن ماشي ضمان.'},
+ {q:'المخزون ديال البترول فأمريكا خرج كبر بزاف من المتوقع. ثمن البترول غالباً؟',a:['كيهبط','كيطلع','ما كيتأثرش'],ok:0,why:'المخزون الكبير كيعني بلي كاين بترول كثر من اللي كيتباع. العرض كثير، والثمن غالباً كيهبط.'}],
+45:[
+ {q:'باقي 10 دقايق على CPI، وبان ليك دخول زوين. شنو تدير؟',a:['ندخل دغيا قبل الخبر','نخليه، ونشوف من بعد الخبر','ندخل ب SL لاصق'],ok:1,why:'الدخول الزوين كيقدر يتقلب فثانية. إلا بقا مزيان من بعد الخبر، غادي تلقاه تما.'},
+ {q:`Sell فـ ${N('3,650')} ب ${N('0.10')} لوت، والـ SL فـ ${N('3,656')}. الخبر نقز الثمن، والـ SL تنفذ على ${N('3,664')}. شحال خسرتي؟`,n:140,u:'دولار',why:`${F('3,664 − 3,650 = 14')}${F('14 × 10 = $140')}كنتي حاسب 60 دولار. الباقي هو الانزلاق (Slippage).`},
+ {q:'السبريد العادي هو 0.2 دولار، ووقت الخبر ولا 3 دولار. شحال من مرة كبر؟',n:15,u:'مرة',why:`${F('3 ÷ 0.2 = 15')}الذهب خاصو يتحرك 3 دولار فالجهة ديالك غير باش ترجع للصفر.`},
+ {q:'حطيتي Buy Stop وSell Stop قبل الخبر. شنو وقع هنا؟',f:()=>ch({c:WH,n:6,l:[{y:3644,t:'Buy',k:GO},{y:3636,t:'Sell',k:GO}],m:46,lo:3629,hi:3650}),a:['تحلو بجوج: شريتي غالي وبعتي رخيص','تحل غير واحد وربح','ما تحل حتى واحد'],ok:0,why:`شمعة وحدة قاسات الأوامر بجوج.${F('3,644 − 3,636 = 8')}8 دولار خسارة فالحركة، وزيد عليها السبريد الكبير ديال الخبر.`},
+ {q:'15 يناير 2015: واحد كان Buy على EURCHF، والـ SL ديالو 1.195. علاش خسر كثر بزاف من اللي حسب؟',f:()=>S15('رسم مبسط ديال EURCHF.'),a:['ما كانش داير الـ SL','ما كان حتى ثمن قريب من الـ SL، وتنفذ بعيد','البروكر سرق ليه الفلوس'],ok:1,why:'الثمن داز من 1.20 لتحت بلا ما يوقف. الـ SL كيحتاج شي واحد يشري منك، وفديك الدقيقة ما كان حتى واحد.'},
+ {q:`كتخاطر ب ${N('$20')} فالعادة، والـ SL ديالك 5 دولار فالذهب. بغيتي تبقا فالصفقة وقت الخبر، وكتخاف الثمن ينقز 10 دولار. شمن لوت كيخلي الخسارة ${N('$20')} حتى إلا نقز؟`,n:.02,u:'لوت',why:`${N('0.01')} لوت ذهب كيخسر 1 دولار على كل دولار حركة.${F('0.01 lot: 10 × 1 = $10')}${F('20 ÷ 10 = 2')}يعني ${N('0.02')}. فالعادة كنتي غادي تاخد ${N('0.04')}: الحجم كينقص للنص ملي كيكبر الخطر.`},
+ {q:'خرج الخبر، ومن بعد دقيقتين كاينة شمعة M1 طالعة كبيرة. شنو كتتسنى قبل ما تفكر فالدخول؟',a:['والو، ندخل معاها','السبريد يرجع، وشمعة M15 تسد','الخبر ديال الشهر الجاي'],ok:1,why:'الشمعة ديال دقيقة وسط الخبر كتقلب بساهل. M15 كتجمع الحركة كاملة وكتبين شكون ربح.'},
+ {q:'الخبر كان 13:30. شمن صفقات تحلو فوقت خايب؟',f:()=>tbl(['','حليتي','سديتي'],[['A',N('11:40'),N('12:50')],['B',N('13:26'),N('13:31')],['C',N('13:31'),N('13:33')],['D',N('14:10'),N('15:20')]]),a:[N('A + D'),N('B + C'),'غير C'],ok:1,why:'B تحلات 4 دقايق قبل الخبر، وC وسط السبريد الكبير. A سدات قبل، وD تسنات السوق يهدن.'},
+ {q:'عندك حساب ديال Prop firm، والقانون ديالها كيمنع تحل صفقة دقيقتين قبل الخبر ودقيقتين من بعد. الخبر 13:30، ودخلتي 13:31 وربحتي. شنو يقدر يوقع؟',a:['الربح يتحيد، ولا الحساب يتسد','والو، حيت ربحتي','كيزيدوك فالحساب'],ok:0,why:'الربح ما كيمسحش المخالفة. كل شركة وقوانينها، وكيتبدلو: قراهم قبل ما تخلص.'},
+ {q:'القاعدة ديالك: حتى صفقة جديدة من ساعة قبل الخبر. اليوم NFP على 13:30. شنو آخر وقت تقدر تدخل فيه؟',a:['12:30','13:15','13:29'],s:1,ok:0,why:'من 12:30 كنحبسو. وكنرجعو من بعد 13:45، ملي تسد أول شمعة M15 ديال الخبر ويرجع السبريد.'}]
+});
+/*FUN-END*/
 const TR=(e,sl,tp,f)=>[{y:e,t:e>sl?'Buy':'Sell',k:IN,f},{y:sl,t:'SL',k:DN,f},{y:tp,t:'TP',k:UP,f}],after=(c,L,o={})=>ch({c,l:L,m:46,...o},210,'شنو وقع من بعد.');
 const LAT=[3608,3604,3609,3605,3610,3606,3603,3608,3605,3609,3606,3608],DOWN=[3636,3629,3632,3636,3630,3622,3614,3609,3614,3619,3624,3620.6],FD={10:[3626.4,3619]};
 const F3b={2:F3[2],5:F3[5],7:F3[7]},dn=(x=[],cut)=>mk(3640,[...DOWN,...x].slice(0,cut),.7,FD);
@@ -1132,10 +1365,10 @@ const TEST=[
  {t:'النفسية',l:10,q:'خسرتي 3 صفقات متتابعة هاد الصباح. شنو أحسن حاجة تدير؟',a:['ندوبل فالجاية باش نرجع الخسارة','نحبس اليوم، ونشوف واش تبعت القواعد','نبدل السوق ونكمل','نحيد الـ SL باش ما يضربش'],ok:1,why:'من بعد 3 خسارات، القرار كيولي بالعصبية. الحبس كيحمي الحساب، والمراجعة كتوريك واش الغلط منك ولا غير نهار خايب.'},
  {t:'أوقات السوق',q:'فوقاش كيكون سوق الذهب والعملات عامر كثر؟',a:['فالليل، ملي آسيا بوحدها محلولة','ملي لندن ونيويورك محلولين بجوج','السبت والأحد','بحال بحال فالنهار كامل'],ok:1,why:'ملي لندن ونيويورك محلولين فنفس الوقت، كيكونو بزاف ديال الناس: الحركة كبيرة والسبريد غالباً صغير. السبت والأحد هاد السوق مسدود.'},
  {t:'قراية السوق',s:1,q:'هادا هو الثمن فهاد السيمانة. شنو كتقول الصورة؟',f:()=>fig(sv(170,pline(16,20,328,126,[3600,3612,3607,3603,3616,3628,3622,3617,3631,3644,3637,3631],3600,3644,UP))),a:['السوق هابط','السوق طالع، ودابا كيرجع شوية','السوق ما كيتحركش','السوق بدا كيهبط أكيد'],ok:1,why:'كل قمة أعلى من اللي قبلها، وكل قاع حتى هو. الهبطة الأخيرة باقا الفوق من آخر قاع: رجعة وسط طلوع، ماشي دليل على هبوط.'},
- {t:'الأخبار',q:'البنك المركزي الأمريكي رفع الفائدة كثر من اللي كان السوق كيتسنى. شنو كيوقع غالباً للدولار؟',a:['كيقوا','كيضعف','ما كيتأثرش','كيتحبس التداول ديالو'],ok:0,why:'فائدة أعلى كتجيب الفلوس للدولار، وغالباً كيقوا. والذهب غالباً كيتزير فهاد الحالة. «غالباً» ماشي «ديما»: داكشي علاش ما كندخلوش وسط الخبر.'},
+ {t:'الأخبار',l:42,q:'البنك المركزي الأمريكي رفع الفائدة كثر من اللي كان السوق كيتسنى. شنو كيوقع غالباً للدولار؟',a:['كيقوا','كيضعف','ما كيتأثرش','كيتحبس التداول ديالو'],ok:0,why:'فائدة أعلى كتجيب الفلوس للدولار، وغالباً كيقوا. والذهب غالباً كيتزير فهاد الحالة. «غالباً» ماشي «ديما»: داكشي علاش ما كندخلوش وسط الخبر.'},
  {t:'الربح والخسارة',l:8,q:'واحد كيربح 8 صفقات من كل 10، والحساب ديالو كينقص. شنو السبب الأقرب؟',a:['خاصو يوصل لـ 9 من 10','الخسارة ديالو كبر بزاف من الربح ديالو','ما كيديرش صفقات كافيين','السوق ضدو'],ok:1,why:`مثلاً كيربح 5 دولار فكل وحدة وكيخسر 30:${F('8 × 5 = $40')}${F('2 × 30 = $60')}نسبة الربح بوحدها ما كتقول والو.`},
  {t:'أنواع الأوامر',q:`الثمن دابا ${N('3,640')}. بغيتي تشري بوحدها غير إلا طلع وكسر ${N('3,650')}. شمن أمر تدير؟`,a:['Buy Limit','Buy Stop','Sell Stop','Market'],ok:1,why:'Buy Stop كيتحل الفوق من الثمن دابا. Buy Limit هو العكس: كيتسنى الثمن يهبط ويشري رخص. وMarket كيدخل دابا نيشان.'},
- {t:'العلاقة بين الأسواق',q:'حليتي فنفس الوقت Buy فـ EURUSD، وBuy فـ GBPUSD، وBuy فالذهب. شنو هو الخطر اللي ما باينش؟',a:['السبريد كيتضرب فـ 3','البروكر غادي يسد وحدة منهم','بثلاثة يقدرو يخسرو مع بعض إلا طلع الدولار','ما كاين حتى خطر، 3 أسواق مختلفين'],ok:2,why:'بثلاثة محسوبين بالدولار. غالباً ملي كيقوا الدولار كيهبطو كاملين: كتبان 3 صفقات، ولكن الفكرة وحدة.'}];
+ {t:'العلاقة بين الأسواق',l:44,q:'حليتي فنفس الوقت Buy فـ EURUSD، وBuy فـ GBPUSD، وBuy فالذهب. شنو هو الخطر اللي ما باينش؟',a:['السبريد كيتضرب فـ 3','البروكر غادي يسد وحدة منهم','بثلاثة يقدرو يخسرو مع بعض إلا طلع الدولار','ما كاين حتى خطر، 3 أسواق مختلفين'],ok:2,why:'بثلاثة محسوبين بالدولار. غالباً ملي كيقوا الدولار كيهبطو كاملين: كتبان 3 صفقات، ولكن الفكرة وحدة.'}];
 const openTo=()=>Math.max(0,...Object.keys(S.done).map(Number).filter(k=>k>150&&k<=182).map(k=>k-150));
 // المجموع من 10: 0-4 = 1 · 5-6 = 2 · 7-8 = 3 · 9 = 4 · 10 = 5
 const lvOf=n=>n<5?1:n<7?2:n<9?3:n<10?4:5;
@@ -1155,20 +1388,20 @@ function placement(){
   function result(){const P=S.place,k=P.lv,soon=k>1&&!LESSONS.some(l=>l.id===LV0[k-1]&&l.ready),me=window.ACADEMY?.signed?.(),und=LESSONS.find(l=>l.id<=10&&isOpen(l)&&S.done[l.id]==null);
     el.innerHTML=top('النتيجة')+`<h1 class="exq" tabindex="-1" style="font-size:30px;font-weight:900">المستوى ديالك: ${N(k)}</h1><p style="font-weight:700">${LVN[k-1]} · ${N(P.n+' / '+TEST.length)}</p>
     <div class="lad" aria-hidden="true">${LVN.map((t,i)=>`<i class="${i+1<k?'w':i+1===k?'now':''}" style="--h:${34+i*16}px"><b>${i+1}</b></i>`).join('')}</div>
-    <p>${k===1?'هنا فين كيبداو الناس كاملين. الدروس قصار وبالتصاور، وغادي تفهم خطوة بخطوة.':`الأساسيات فايتاك، وما خاصكش تعاودها. الدروس والاستراتيجيات محلولين ليك.${soon?` ودروس المستوى ${N(k)} غادي يتحلو ليك ملي يخرجو.`:''}`}</p>
+    <p>${k===1?'هنا فين كيبداو الناس كاملين. الدروس قصار وبالتصاور، وغادي تفهم خطوة بخطوة.':`الأساسيات فايتاك، وما خاصكش تعاودها. الدروس، التحليل الأساسي، والاستراتيجيات محلولين ليك.${soon?` ودروس المستوى ${N(k)} غادي يتحلو ليك ملي يخرجو.`:''}`}</p>
     <div class="exr">${k===1?`${und?`<button class="go" id="t1">بدا بـ: ${und.title}</button>`:''}`:`<button class="go" id="t6">شوف الاستراتيجيات</button><button id="t2">خود شهادة المستوى 1</button><p class="note" style="margin:0">دير غير 3 أسئلة فالآخر ديال كل درس، بلا ما تقرا الدرس كامل.</p>`}${me?'':'<button id="t3">خبي النتيجة فحسابك</button>'}</div>
-    <h2 class="two1">الأجوبة ديالك</h2><ul class="ans">${TEST.map((q,i)=>`<li><b class="${P.r[i]?'b':'r'}">${P.r[i]?'✓':'✗'} ${q.t}</b>${P.r[i]?'':`<p>${q.why}</p>${q.l?`<button data-id="${q.l}">الدرس ${N(q.l)}: ${LESSONS[q.l-1].title}</button>`:''}`}</li>`).join('')}</ul>
+    <h2 class="two1">الأجوبة ديالك</h2><ul class="ans">${TEST.map((q,i)=>`<li><b class="${P.r[i]?'b':'r'}">${P.r[i]?'✓':'✗'} ${q.t}</b>${P.r[i]?'':`<p>${q.why}</p>${q.l?`<button data-id="${q.l}">${q.l>40?'التحليل الأساسي':'الدرس '+N(q.l)}: ${L_(q.l).title}</button>`:''}`}</li>`).join('')}</ul>
     <div class="exr"><button id="t4">عاود الاختبار</button><button id="t5">الدروس</button></div>`;bind();focus();
-    $('.ans',el).onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=LESSONS[b.dataset.id-1];if(isOpen(l))open_(l.id);else{b.textContent='كيتحل ملي توصل ليه. بدا من الدرس 1'}};if($('#t1'))$('#t1').onclick=()=>open_(und.id);if($('#t6'))$('#t6').onclick=()=>open_(191);
+    $('.ans',el).onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=L_(+b.dataset.id);if(open1(l))open_(l.id);else{b.textContent='كيتحل ملي توصل ليه. بدا من الدرس 1'}};if($('#t1'))$('#t1').onclick=()=>open_(und.id);if($('#t6'))$('#t6').onclick=()=>open_(191);
     if($('#t2'))$('#t2').onclick=()=>open_((und||LESSONS[0]).id);if($('#t3'))$('#t3').onclick=()=>window.ACADEMY?.open();$('#t4').onclick=begin;$('#t5').onclick=()=>{location.hash=''}}
 }
 
 // ---- صفحة الدرس
 let stop=null;
 function lesson(l){
-  const el=$('#lesson'),st=l.id>190,xn=st?l.id-95:l.id,nx=st?STR[l.n]:LESSONS[l.id],right=[];let left=3;
-  el.innerHTML=`<div class="top"><button class="quiet" id="back">→ الدروس</button><span>${st?`الاستراتيجية ${N(l.n+' / '+STR.length)}`:`الدرس ${N(l.id+' / '+LESSONS.length)}`}</span></div><h1 tabindex="-1" style="outline:0">${l.title}</h1>${!st&&(S.place?.lv>1||S.place?.ok.includes(l.id))?'<button id="skip" style="margin-top:10px">عارف هادشي؟ سير نيشان للأسئلة</button>':''}
-  <p class="ask">${l.ask}</p>${l.askf?l.askf():''}<div class="three${l.words?' words':''}">${l.guess.map((g,i)=>`<button data-g="${i}" aria-pressed="false">${g}</button>`).join('')}</div><p class="say" aria-live="polite"></p>
+  const el=$('#lesson'),st=l.id>190,fu=l.id>40&&!st,xn=st?l.id-95:l.id,nx=st?STR[l.n]:fu?FUN[l.n]:LESSONS[l.id]||FUN[0],right=[];let left=3;
+  el.innerHTML=`<div class="top"><button class="quiet" id="back">→ الدروس</button><span>${st?`الاستراتيجية ${N(l.n+' / '+STR.length)}`:fu?`التحليل الأساسي ${N(l.n+' / '+FUN.length)}`:`الدرس ${N(l.id+' / '+LESSONS.length)}`}</span></div><h1 tabindex="-1" style="outline:0">${l.title}</h1>${!st&&!fu&&(S.place?.lv>1||S.place?.ok.includes(l.id))?'<button id="skip" style="margin-top:10px">عارف هادشي؟ سير نيشان للأسئلة</button>':''}
+  <p class="ask">${l.ask}</p>${l.askf?.()||''}<div class="three${l.words?' words':''}">${l.guess.map((g,i)=>`<button data-g="${i}" aria-pressed="false">${g}</button>`).join('')}</div><p class="say" aria-live="polite"></p>
   <section class="text" style="margin-top:14px">${l.text.map(t=>/^<(figure|h3|ol|ul)/.test(t)?t:`<p>${t}</p>`).join('')}</section>
   <section id="toy"></section>
   <section class="sum"><h2 style="font-size:16px">الخلاصة</h2><p>${l.sum}</p></section>
@@ -1185,16 +1418,16 @@ function lesson(l){
     if(--left===0)finish(right.filter(Boolean).length)};
   function finish(n){
     const pass=n>=2,end=$('#end');if(pass){S.done[l.id]=Math.max(n,S.done[l.id]||0);save();told()}
-    const go=pass&&nx&&(st||isOpen(nx));
-    end.innerHTML=`<h2>${N(n+' / 3')} ${pass?(st?'· سالات ✓':'· سالا الدرس ✓'):'· خاصك 2 على الأقل'}</h2><p>${pass?(st?(go?`الجاية: ${nx.title}.`:'ساليتي الاستراتيجيات الخمسة. دابا ختار وحدة.'):go?`الدرس الجاي: ${nx.title}.`:nx?`الدرس الجاي «${nx.title}» قريب.`:'ساليتي المستوى 1، الأساسيات.'):'رجع للتجربة شوية، ومن بعد عاود الأسئلة.'}</p><div class="row">${go?'<button class="go" id="nx">'+(st?'الاستراتيجية الجاية':'الدرس الجاي')+'</button>':''}${pass&&l.links?l.links.map(a=>`<a class="link" href="${a[1]}" target="_blank" rel="noopener">${a[0]}</a>`).join(''):''}${pass?'':'<button class="go" id="tt">رجع للتجربة</button>'}${pass?'<button id="ge">دير 10 تمارين</button>':''}<button id="again">عاود الأسئلة</button><button id="hm">الدروس</button></div>`;
-    end.hidden=false;if(go)$('#nx').onclick=()=>open_(nx.id);if(!pass)$('#tt').onclick=()=>$('#toy').scrollIntoView();
+    const go=pass&&nx&&open1(nx);
+    end.innerHTML=`<h2>${N(n+' / 3')} ${pass?(st?'· سالات ✓':'· سالا الدرس ✓'):'· خاصك 2 على الأقل'}</h2><p>${pass?(st?(go?`الجاية: ${nx.title}.`:'ساليتي الاستراتيجيات الخمسة. دابا ختار وحدة.'):fu?(go?`الجاي: ${nx.title}.`:'ساليتي دورة التحليل الأساسي. دابا طبقها مع الاستراتيجيات.'):go?(nx.id>40?`ساليتي الدروس. دابا «التحليل الأساسي»، وكيبدا بـ: ${nx.title}.`:`الدرس الجاي: ${nx.title}.`):nx?`الدرس الجاي «${nx.title}» قريب.`:'ساليتي المستوى 1، الأساسيات.'):'رجع للتجربة شوية، ومن بعد عاود الأسئلة.'}</p><div class="row">${go?'<button class="go" id="nx">'+(st?'الاستراتيجية الجاية':'الدرس الجاي')+'</button>':pass&&fu&&strOpen()?'<button class="go" id="gs">الاستراتيجيات</button>':''}${pass&&l.links?l.links.map(a=>`<a class="link" href="${a[1]}" target="_blank" rel="noopener">${a[0]}</a>`).join(''):''}${pass?'':'<button class="go" id="tt">رجع للتجربة</button>'}${pass?'<button id="ge">دير 10 تمارين</button>':''}<button id="again">عاود الأسئلة</button><button id="hm">الدروس</button></div>`;
+    end.hidden=false;if(go)$('#nx').onclick=()=>open_(nx.id);if($('#gs'))$('#gs').onclick=()=>open_(191);if(!pass)$('#tt').onclick=()=>$('#toy').scrollIntoView();
     $('#hm').onclick=()=>{location.hash=''};if(pass)$('#ge').onclick=()=>{location.hash='ex-'+xn};
     $('#again').onclick=()=>{left=3;right.length=0;end.hidden=true;$$('.q',el).forEach(w=>{const hb=$$('button',w);if(!l.quiz[w.dataset.q].s)for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[hb[i],hb[j]]=[hb[j],hb[i]]}hb.forEach(b=>w.insertBefore(b,$('p',w)));$('p',w).innerHTML='';$$('button',w).forEach(b=>{b.disabled=false;b.className='';$('.v',b).textContent=''})});$('#quiz').scrollIntoView()};
   }
   stop=TOYS[l.toy]($('#toy'),l);
 }
 function route(first){
-  stop?.();stop=null;if(location.hash==='#test'){$('#home').hidden=true;$('#lesson').hidden=false;placement();return}const [,kind,id_]=location.hash.match(/^#(lesson|ex|str)-(\d+)$/)||[],id=kind==='str'?190+ +id_:kind==='ex'&&+id_>95?95+ +id_:+id_;let l=id>190?strOpen()&&STR.find(x=>x.id===id):LESSONS.find(x=>x.id===id&&isOpen(x));
+  stop?.();stop=null;if(location.hash==='#test'){$('#home').hidden=true;$('#lesson').hidden=false;placement();return}const [,kind,id_]=location.hash.match(/^#(lesson|ex|str|fun)-(\d+)$/)||[],id=kind==='str'?190+ +id_:kind==='fun'?40+ +id_:kind==='ex'&&+id_>95?95+ +id_:+id_;let l=id>190?strOpen()&&STR.find(x=>x.id===id):id>40?funOpen()&&FUN.find(x=>x.id===id):LESSONS.find(x=>x.id===id&&isOpen(x));
   if(l&&window.ACADEMY?.needAccount(id)){l=null;history.replaceState(null,'',location.pathname+location.search)}
   $('#home').hidden=!!l;$('#lesson').hidden=!l;if(l&&kind==='ex')exercises(+id_);else if(l){lesson(l);if(first!==true)$('#lesson h1').focus({preventScroll:true})}else{$('#lesson').innerHTML='';home()}
   scrollTo(0,0);
