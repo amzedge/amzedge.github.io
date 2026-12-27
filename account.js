@@ -57,6 +57,7 @@ return{draw,qr,LV}})();
 
 const HOST='https://coywfxsnvotacqfkbtby.supabase.co',KEY='sb_publishable_vfJIXd_RDaHEM1c26md75A_a8euNChL';
 const MIN=6,MAX=8,FREE=3,LEVELS=[[1,10],[11,16],[17,22],[23,28],[29,32]],PAGE_KEY='amzedge-academy-v1',MY_KEY='amzedge-account-v1';
+const LVT=['أساسيات التداول','قراءة الرسم البياني','المفاهيم المتقدمة','إدارة رأس المال وعلم النفس','التداول في الواقع العملي'];
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),N=s=>`<bdi dir="ltr">${s}</bdi>`;
 const good=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 let me=null,mem=null,S={mode:'new',name:'',email:'',news:false,age:false},timer,after=null,last={};
@@ -88,6 +89,7 @@ const days=()=>{let d={};try{d=JSON.parse(localStorage.getItem(PAGE_KEY))?.days|
 async function sync(){
   const all=await rpc('save_progress',{p_done:clean(local())})||{};last={...last,...all};try{window.ACADEMY_LOAD?.(all)}catch{}
   try{window.ACADEMY_DAYS?.(await rpc('save_days',{p_days:days()}))}catch(e){if(e?.out)throw e}
+  const lg=window.ACADEMY_LANG?.()||'ar';if((me.lang||'ar')!==lg){try{await rpc('set_lang',{p_lang:lg});me.lang=lg;keepMe()}catch(e){if(e?.out)throw e}}
   for(let i=0;i<LEVELS.length;i++){const[a,b]=LEVELS[i];let ok=true;for(let k=a;k<=b;k++)if(all[k]==null){ok=false;break}if(all[186+i]==null)ok=false;
     if(ok&&!me.certs?.[i+1]){const code=await rpc('claim_certificate',{p_level:i+1});me.certs={...me.certs,[i+1]:code};keepMe();if(!open_())cert(i+1)}}
   return all}
@@ -104,7 +106,7 @@ button,input{font:700 17px/1.4 Cairo,Tahoma,sans-serif}button{color:var(--ink);b
 .go{background:var(--win);border-color:var(--win);color:var(--onwin);font-size:18px;min-height:56px;margin-top:6px}button[disabled]{opacity:.5;cursor:default}.txt{background:none;border:0;color:var(--soft);min-height:44px;text-decoration:underline;text-underline-offset:5px}.in{display:inline;width:auto;min-height:0;padding:0;font:inherit;color:var(--win)}
 .x{display:block;width:auto;min-height:44px;padding:0 4px;margin:0 0 8px;background:none;border:0;color:var(--soft);font-weight:700}
 .bar{display:flex;gap:6px;margin:0 0 24px}.bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}.bar i.on{background:var(--win)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin:20px 0 16px}.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--soft);margin-bottom:-1px}.tabs [aria-selected=true]{color:var(--ink);border-color:var(--win)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin:20px 0 16px}.tabs.l3{grid-template-columns:repeat(3,1fr)}.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--soft);margin-bottom:-1px}.tabs [aria-selected=true]{color:var(--ink);border-color:var(--win)}
 label.f{display:block;font-weight:700;margin-top:16px}label.f input{display:block;width:100%;height:54px;margin-top:6px;padding:0 16px;color:var(--ink);background:var(--up);border:1px solid var(--edge);border-radius:12px;font-weight:600}
 input:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}input::placeholder{color:var(--soft);opacity:1}
 label.c{display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:16px;line-height:1.6;cursor:pointer}label.c input{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--win)}
@@ -178,7 +180,7 @@ const save=(c,code)=>c.toBlob(async b=>{const f=new File([b],`AmzEdge-${code}.pn
 /* اللي سكانا الـ QR كيشوف واش الشهادة ديال بصح */
 async function verify(code){paint(`<h1>كنقلبو على الشهادة...</h1><p class="soft">${N(esc(code))}</p>`);let x;try{x=(await http('POST','/rest/v1/rpc/check_certificate',{p_code:code}))?.[0]}catch(e){return paint(`<h1>ما قدرناش نتأكدو دابا</h1><p class="err">${say(e)}</p>`)}
   if(!x)return paint(`<h1>هاد الشهادة ما كايناش</h1><p class="soft">الرقم ${N(esc(code))} ماشي عندنا. إلا وراها ليك شي واحد، ما تيقش فيها.</p>`);
-  paint(`<h1>شهادة صحيحة <span class="ok">✓</span></h1><canvas aria-label="الشهادة"></canvas><div class="row"><span>السمية</span><b>${esc(x.name)}</b></div><div class="row"><span>المستوى</span><b>${N(x.level)} · ${CERT.LV[x.level-1][3]}</b></div><div class="row"><span>التاريخ</span><b>${N(day(x.issued_on))}</b></div><div class="row"><span>الرقم</span><b>${N(esc(code))}</b></div><button id="dl" style="margin-top:18px">حمل الشهادة</button><p class="small">عطاتها أكاديمية AmzEdge. شهادة ديال القراية، ماشي دبلوم مهني.</p>`);
+  paint(`<h1>شهادة صحيحة <span class="ok">✓</span></h1><canvas aria-label="الشهادة"></canvas><div class="row"><span>السمية</span><b>${esc(x.name)}</b></div><div class="row"><span>المستوى</span><b>${N(x.level)} · ${LVT[x.level-1]}</b></div><div class="row"><span>التاريخ</span><b>${N(day(x.issued_on))}</b></div><div class="row"><span>الرقم</span><b>${N(esc(code))}</b></div><button id="dl" style="margin-top:18px">حمل الشهادة</button><p class="small">عطاتها أكاديمية AmzEdge. شهادة ديال القراية، ماشي دبلوم مهني.</p>`);
   const c=$('canvas');$('#dl').onclick=()=>save(c,code);await draw(c,{level:x.level,name:x.name,code,date:day(x.issued_on),url:link(code)})}
 const scan=()=>{const c=(location.hash.match(/^#cert-(AE-[0-9A-F]{10})$/i)||[])[1];if(c)verify(c.toUpperCase());return!!c};
 async function cert(level){let x;try{x=(await get(`certificates?select=code,name,level,issued_at&level=eq.${+level}`))?.[0]}catch(e){return account(say(e))}if(!x)return account();
@@ -205,11 +207,12 @@ async function account(msg=''){if(!me)return form();if(!me.name)return enter().c
   ${L.map(l=>`<div class="row"><span>شهادة المستوى ${N(l)}</span><button data-c="${l}">شوفها</button></div>`).join('')}
   <div id="tg" data-k="acct"></div>
   <h2>الألوان</h2><div class="tabs" style="margin-top:4px"><button data-th="dark">داكن</button><button data-th="light">فاتح</button></div>
+  <h2>اللغة</h2><div class="tabs l3" style="margin-top:4px">${[['ar','العربية'],['fr','Français'],['en','English']].map(([k,t])=>`<button lang="${k}" data-lang="${k}" aria-selected="${k===(window.ACADEMY_LANG?.()||'ar')}">${t}</button>`).join('')}</div>
   <label class="c" id="rmL" hidden><input type="checkbox" id="rm"><span>ميساج كل نهار فـ Telegram باش ما يطيحش العداد.</span></label><label class="c"><input type="checkbox" id="bd" disabled><span>نبان فالترتيب (غير بأول الحروف).</span></label>
   <label class="c"><input type="checkbox" id="nw" ${me.news?'checked':''}><span>توصلني الدروس الجداد والعروض فالإيميل.</span></label><p class="err" aria-live="polite">${msg}</p>
   <button id="out">خرج من الحساب</button><button class="txt" id="tm" style="margin-top:10px">شروط الاستعمال</button><button class="txt red" id="del">مسح الحساب ديالي</button>`);
   m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>cert(b.dataset.c));$('#tm').onclick=()=>terms(account);tg();if($('#lb'))$('#lb').onclick=()=>{close();location.hash='board'};
-  const th=()=>m.querySelectorAll('[data-th]').forEach(b=>{b.setAttribute('aria-selected',(document.documentElement.dataset.theme==='light'?'light':'dark')===b.dataset.th);b.onclick=()=>{window.ACADEMY_THEME?.(b.dataset.th);th()}});th();
+  const th=()=>m.querySelectorAll('[data-th]').forEach(b=>{b.setAttribute('aria-selected',(document.documentElement.dataset.theme==='light'?'light':'dark')===b.dataset.th);b.onclick=()=>{window.ACADEMY_THEME?.(b.dataset.th);th()}});th();m.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>window.ACADEMY_LANG?.(b.dataset.lang));
   const tog=(id,f)=>{$(id).onchange=async e=>{const c=e.target,v=c.checked;try{await rpc(f,{p_on:v});err('')}catch(x){c.checked=!v;err(say(x))}}};tog('#rm','set_remind');tog('#bd','set_board');
   get('profiles?select=tg_id,remind,board').then(r=>{const p=r?.[0];if(!p||!$('#bd'))return;$('#rm').checked=p.remind;$('#rmL').hidden=!p.tg_id;$('#bd').checked=p.board;$('#bd').disabled=false}).catch(()=>{});
   $('#nw').onchange=async e=>{const v=e.target.checked;try{await rpc('save_profile',{p_name:me.name,p_news:v,p_age_ok:true});me.news=v;keepMe();err('')}catch(x){if($('#nw'))$('#nw').checked=!v;err(say(x))}};

@@ -10,6 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://coywfxsnvotacqfkbtby.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:title" content="أكاديمية AmzEdge"><meta property="og:description" content="تعلم التداول بالدارجة فابور: دروس بالتصاور، تمارين، نهارات حقيقية تداول فيها بلا فلوس، وشهادة. قراية، ماشي نصيحة مالية."><meta property="og:type" content="website"><meta property="og:image" content="https://amzedge.github.io/icon-512.png"><meta property="og:url" content="https://amzedge.github.io/">
+<link rel="alternate" hreflang="ar" href="https://amzedge.github.io/"><link rel="alternate" hreflang="fr" href="https://amzedge.github.io/fr/"><link rel="alternate" hreflang="en" href="https://amzedge.github.io/en/">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 @font-face{font-family:Cairo;font-weight:400;font-display:swap;src:url(fonts/cairo-arabic-400.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
@@ -24,9 +25,10 @@
 @font-face{font-family:Cairo;font-weight:900;font-display:swap;src:url(fonts/cairo-latin-900.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2012-206F,U+20AC,U+2122}
 </style>
 <script>window.ACADEMY_FONTS=1</script>
-<script src="account.js?v=a23a8a43"></script>
+<script src="account.js?v=b8bb180a"></script>
 
 <script>try{if(localStorage.getItem('amzedge-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<script>/*LANG-GO*/try{const l=localStorage.getItem('amzedge-lang');if(l==='fr'||l==='en')location.replace(l+'/'+location.search+location.hash)}catch{}</script>
 <style>
 /* الداكن هو الأصل، والفاتح كيتختار */
 :root,:root[data-theme]{color-scheme:dark;--bg:#0a1122;--up:#131d35;--line:#2b3859;--ink:#f2f5ff;--soft:#a9b5d1;--win:#4fa8ff;--lose:#ff6468}
@@ -50,12 +52,13 @@ footer{padding-block:28px 36px;color:var(--soft);font-size:14px}
 <div class="hb"><button id="cat" type="button"></button><div class="pills" id="stt"></div><div id="acct"></div></div>
 <div id="hero"><h1>أكاديمية AmzEdge</h1>
 <p>تعلم كيفاش تحمي فلوسك قبل ما تداول.</p></div>
+<div id="lg0"></div>
 <div id="hub"></div>
 </main>
 
 <main id="lesson" hidden></main>
 
-<footer><p>شروط العقد (قيمة اللوت، أصغر لوت) تقدر تختالف من بروكر لآخر. شوفها فـ MT5 قبل ما تحسب.</p><p dir="ltr" style="text-align:right">Educational · Not financial advice</p></footer>
+<footer><div id="lg1"></div><p>شروط العقد (قيمة اللوت، أصغر لوت) تقدر تختالف من بروكر لآخر. شوفها فـ MT5 قبل ما تحسب.</p><p dir="ltr" style="text-align:right">Educational · Not financial advice</p></footer>
 
 <style>
 #lesson{padding-top:10px}
@@ -115,8 +118,8 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 .q{margin-top:22px}.q h3{font-size:18px;line-height:1.7}
 .q button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:start;margin-top:10px}
 .q button[disabled]{cursor:default;color:var(--soft)}.q button.ok{border:2px solid var(--win);color:var(--ink)}.q button.no{border:2px solid var(--lose);color:var(--ink)}
-.q .v{white-space:nowrap}.q p{margin-top:10px}#end{border-top:1px solid var(--line);padding-top:20px}#end .row{display:grid;gap:10px;margin-top:14px}
-@media(max-width:350px){.out small{font-size:13px;white-space:nowrap}.out strong{font-size:30px;line-height:1.6}.out div+div strong{font-size:20px;line-height:2.4}.out div+div{padding-inline-start:10px}.out.tri strong{font-size:19px;line-height:2}}
+.v{flex:none;white-space:nowrap}.q p{margin-top:10px}#end{border-top:1px solid var(--line);padding-top:20px}#end .row{display:grid;gap:10px;margin-top:14px}
+@media(max-width:350px){.exa.short button{gap:4px;padding-inline:8px;font-size:15px}.out small{font-size:13px}html[dir=rtl] .out small{white-space:nowrap}.out strong{font-size:30px;line-height:1.6}.out div+div strong{font-size:20px;line-height:2.4}.out div+div{padding-inline-start:10px}.out.tri strong{font-size:19px;line-height:2}}
 @media(min-width:680px){#ch,.sum{margin-inline:0;border-radius:14px}}
 :root,:root[data-theme]{--panel:#0d1730;--edge:#46557f;--mut:#3a4668;--dim:#4a5a85;--gold:#f2c14b;--gold2:#f2c14b;--ongold:#0a1122;--ok:#3ecf8e;--onwin:#06101f;--lose2:#ff8a8d;--fire:#ff8f2e;--fire2:#ffd76a}
 :root[data-theme=light]{color-scheme:light;--bg:#f4f7fd;--up:#ffffff;--line:#d3dcec;--ink:#101b36;--soft:#53607d;--win:#1766d2;--lose:#cf2f38;--panel:#ffffff;--edge:#a9b6d0;--mut:#c6d0e2;--dim:#9fb0cf;--gold:#9a6700;--gold2:#f3b72e;--ongold:#101b36;--ok:#0f8a57;--onwin:#ffffff;--lose2:#c22a33;--fire:#f07a13;--fire2:#ffd25a}
@@ -157,6 +160,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 
 .out+.ans>li:first-child{border-top:0}
 
+.lng{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px;padding:4px;border:1px solid var(--line);border-radius:14px}.lng a{display:grid;place-items:center;min-height:44px;border-radius:10px;color:var(--soft);font-weight:700;font-size:16px;text-decoration:none}.lng [aria-current]{background:var(--ink);color:var(--bg)}footer .lng{margin:0 0 18px}
 .fogs{position:relative;display:flex;justify-content:center;align-items:center;gap:12px;margin:6px 0 4px}.fogs b{font-size:15px;font-weight:700;color:var(--soft);margin-inline-start:4px}
 .fogs i{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#26345c,#0c1428 75%);border:1px solid #2b3859}
 .fogs i svg{width:26px;height:26px;color:#8ea6dc;filter:blur(3px);opacity:.8}
@@ -696,7 +700,7 @@ plan(box){
   const s={mk:0,tf:1,st:0,rk:1,tp:1,mx:1,hr:2,bl:3},o=S.toy.plan;if(o)for(const[k,,a]of Q)if(a[o[k]])s[k]=o[k];
   box.innerHTML=`<h2>صاوب الخطة ديالك</h2><div class="pf">${Q.map(([k,t,a])=>`<label>${t}<select id="p_${k}">${a.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label>`).join('')}</div><div id="pc"></div><p id="warn" aria-live="polite" style="min-height:0"></p><button id="cp" style="width:100%;margin-top:12px;min-height:54px">نسخ الخطة</button><p class="note">كتبقى مسجلة فهاد التليفون. قراها قبل كل صفقة.</p>`;
   let T='';const v=k=>Q.find(q=>q[0]===k)[2][s[k]];
-  function draw(){const w=W[s.st],bal=+v('bl').replace(/[$,]/g,''),r=parseFloat(v('rk')),one=cent(bal*r/100),day=cent(one*(s.mx+2)),R=[['السوق',`${v('mk')}، ${v('tf')}`],['الوقت',v('hr')],['الطريقة',w[0]],['الشرط',w[1]],['الدليل',w[2]],['الـ SL',w[3]],['الهدف',v('tp')],['المخاطرة',`${v('rk')} = $${num(one)}`],['الحد',`${v('mx')} = $${num(day)}`,`${v('mx')}، يعني ${N('$'+num(day))}`],['ممنوع','ساعة قبل خبر كبير']];
+  function draw(){const w=W[s.st],bal=+v('bl').replace(/[^\d.]/g,''),r=parseFloat(v('rk')),one=cent(bal*r/100),day=cent(one*(s.mx+2)),R=[['السوق',`${v('mk')}، ${v('tf')}`],['الوقت',v('hr')],['الطريقة',w[0]],['الشرط',w[1]],['الدليل',w[2]],['الـ SL',w[3]],['الهدف',v('tp')],['المخاطرة',`${v('rk')} = $${num(one)}`],['الحد',`${v('mx')} = $${num(day)}`,`${v('mx')}، يعني ${N('$'+num(day))}`],['ممنوع','ساعة قبل خبر كبير']];
     for(const[k]of Q)$('#p_'+k,box).value=s[k];$('#pc',box).innerHTML=tbl(['','الخطة ديالي'],R.map(([a,b,h])=>[a,h||(/^[\d.$%R= ]+$/.test(b)?N(b):b)]));T='الخطة ديالي\n'+R.map(x=>x[0]+': '+x[1]).join('\n')+'\n\nناقص شرط = ما كاينش دخول.';
     $('#warn',box).innerHTML=(r*(s.mx+2)>5?`<span class="r">رد البال:</span> نهار خايب واحد كياخد ${pc(r*(s.mx+2))} من الحساب. نقص المخاطرة ولا الحد. `:'')+(s.mk===0&&one<5?`ب ${usd(one)} فالصفقة، ${N('0.01')} لوت ذهب كتسمح غير ب SL ديال ${usd(one)}. الـ SL ديال H1 غالباً كيكون أبعد: بزاف ديال الصفقات غادي تخليهم يدوزو.`:'');S.toy.plan={...s};save()}
   box.onchange=e=>{const k=e.target.id?.slice(2);if(k in s){s[k]=+e.target.value;draw()}};
@@ -1557,7 +1561,7 @@ const SOON=['<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.5H4.500V7A3.200 3.200 0 0 0 8 
 // الصفحة الأولى = الخريطة ديال القسم المختار. الدائرة الفوقانية كتحل الدولاب
 const batS=()=>sheet(`<div class="stk">${BATI(batN(),96)}<h2>${N(batN()+' / '+BATM)}</h2></div><p style="text-align:center">كل غلطة فالتمارين ولا فأسئلة الدرس كتنقص شرطة. ${batN()<BATM?`كتعمر كاملة من بعد ${batFull()}.`:'دابا عامرة.'} سؤال اليوم كيزيدك ${N(5)}.</p>`);
 function home(go){
-  const k=S.cat||1,s=SEC[k-1],fresh=!Object.keys(S.done).length,n=streakN();$('#hero').className=fresh&&k===1?'':'sr';
+  const k=S.cat||1,s=SEC[k-1],fresh=!Object.keys(S.done).length,n=streakN();$('#hero').className=fresh&&k===1?'':'sr';{let l=1;try{l=localStorage.getItem('amzedge-lang')}catch{}$('#lg0').innerHTML=fresh&&!l?langH():'';$('#lg1').innerHTML=langH()}
   const c=$('#cat');c.style.cssText=`--c:var(--${s.c});--on:var(--${s.on})`;c.innerHTML=P24(ICO[s.i])+`<u>${P24('<path d="m7 10 5 5 5-5"/>')}</u>`;c.setAttribute('aria-label',`بدل القسم. دابا: ${s.t}`);c.onclick=wheel;
   $('#stt').innerHTML=`<a href="#daily" aria-label="العداد: ${n} نهار">${FLAME(24,n>0)}<b>${N(n)}</b></a><a href="#board" aria-label="${xpAll()} XP، ${TIER[tierI()][0]}">${MEDAL(tierI(),25)}<b>${N(num(xpAll()))}</b></a><button id="bt">${batH()}</button>`;$('#bt').onclick=batS;
   $('#hub').innerHTML=n&&TODAY()==null?`<a class="nud" href="#daily">${FLAME(22,1)}<span>دوز درس ولا تمارين باش ما يطيحش العداد</span></a>`:'';section(k,go)}
@@ -1565,7 +1569,7 @@ function wheel(){
   const k=S.cat||1,s=SEC[k-1],e=$('#cat'),A=[...SEC.map(s=>[`s-${s.k}`,ICO[s.i],s.t,s.c,s.on,s.k===k]),['exam-1',ICO.exam,'الامتحان','gold2','ongold'],['sim',ICO.sim,'تداول بلا فلوس','lose','bg'],['words',ICO.words,'القاموس','win','bg']],R=[39,37],d=document.documentElement.dir==='ltr'?-1:1;
   const h=sheet(`<div class="whl"><span class="mid" style="--c:var(--${s.c})"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="46"/><circle class="v" cx="52" cy="52" r="46" stroke-dasharray="${2*Math.PI*46*secN(s)/s.L.length} 999"/></svg><b>${N(secN(s)+' / '+s.L.length)}</b></span>${A.map(([g,i,t,c,on,cur],z)=>{const a=z*Math.PI/3;return `<a href="#${g}" class="${cur?'now':''}" ${cur?'aria-current="true"':''} style="--c:var(--${c});--on:var(--${on});left:${(50+d*Math.sin(a)*R[0]).toFixed(1)}%;top:${(44-Math.cos(a)*R[1]).toFixed(1)}%"><i>${P24(i)}</i><b>${t}</b></a>`}).join('')}</div>
   <div class="fogs">${SOON.map(x=>`<i aria-hidden="true">${P24(x)}<u></u><u></u></i>`).join('')}<b>قريباً</b></div>
-  <div class="exr"><button id="th" type="button"></button></div>`);
+  <div class="exr"><button id="th" type="button"></button></div>${langH()}`);
   h.el.classList.add('wb');themeB();$('#th').onclick=()=>{window.ACADEMY_THEME();h.close()};
   $('.whl',h.el).onclick=v=>{const a=v.target.closest('a');if(!a)return;v.preventDefault();const g=a.getAttribute('href').slice(1);h.close();if(location.hash.slice(1)===g||(g[0]==='s'&&g[1]==='-'&&location.hash==='')){S.cat=+g[2]||S.cat;save();history.replaceState(null,'',location.pathname+location.search);route()}else location.hash=g}}
 // الطريق: دوائر فزيگزاگ. نص الدائرة للدرس ونص للتمارين
@@ -1582,6 +1586,11 @@ function section(k,go){
     const l=n.l,x=exId(l),h=sheet(`<div class="stk" style="color:var(--${s.c})">${P24(n.i,64)}<h2 style="color:var(--ink)">${n.t}</h2></div><div class="exr"><button class="${n.a?'':'go'}" id="n1">${n.a?`عاود الدرس · ${N(S.done[l.id]+' / 3')} ✓`:'بدا الدرس'}</button><button class="${n.a&&n.b<10?'go':''}" id="n2">${n.b>=10?`10 تمارين · ✓`:n.b?`كمل التمارين · ${N(n.b+' / 10')}`:'10 تمارين'}</button></div><p class="note" style="text-align:center">الدرس: ${N('+30 XP')} · التمارين: ${N('+60 XP')}</p>`);
     $('#n1').onclick=()=>{h.close();open_(l.id)};$('#n2').onclick=()=>{h.close();if(!window.ACADEMY?.needAccount(l.id))location.hash='ex-'+x}};
 }
+// ---- اللغات: العربية فالجذر، والفرنسية فـ fr/ والإنجليزية فـ en/. نفس التقدم فكاملين
+const LNG=document.documentElement.lang==='fr'?'fr':document.documentElement.lang==='en'?'en':'ar',LNGS=[['ar','العربية'],['fr','Français'],['en','English']];
+const langH=()=>`<div class="lng" role="group" aria-label="Language">${LNGS.map(([k,t])=>`<a lang="${k}" dir="auto" data-lg="${k}" href="${(LNG==='ar'?'':'../')+(k==='ar'?'':k+'/')}" ${k===LNG?'aria-current="true"':''}>${t}</a>`).join('')}</div>`;
+window.ACADEMY_LANG=k=>{if(!k)return LNG;try{localStorage.setItem('amzedge-lang',k)}catch{}$('#lg0').innerHTML='';if(k!==LNG)location.href=new URL((LNG==='ar'?'':'../')+(k==='ar'?'':k+'/')+location.hash,location.href).href;return k};
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[data-lg]');if(a){e.preventDefault();window.ACADEMY_LANG(a.dataset.lg)}});
 const PAGES={daily,q:qday,'exam-1':exam,board,sim,words};
 // ---- الداكن والفاتح
 try{history.scrollRestoration='manual'}catch{}
